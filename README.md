@@ -1,4 +1,3 @@
-# 🌐 Webserv
 
 ## 📁 Project Structure
 
