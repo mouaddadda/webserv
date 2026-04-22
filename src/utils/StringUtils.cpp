@@ -21,3 +21,14 @@ std::vector<std::string> StringSplit(std::string str, const std::string &delimit
 
   return result;
 }
+
+std::string StringTrim(const std::string &str)
+{
+  size_t start = str.find_first_not_of(" \t\r\n");
+  size_t end = str.find_last_not_of(" \t\r\n");
+
+  if (start == std::string::npos || end == std::string::npos)
+    return "";
+
+  return str.substr(start, end - start + 1);
+}
