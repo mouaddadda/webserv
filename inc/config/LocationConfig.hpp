@@ -3,6 +3,16 @@
 #include <string>
 #include <map>
 #include <vector>
+#include <iostream>
+#include <fstream>
+#include <sstream>
+#include <string>
+
+
+
+#include <cctype>
+#include <cstdlib>
+
 
 class LocationConfig
 {

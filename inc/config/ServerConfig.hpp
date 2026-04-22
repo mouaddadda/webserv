@@ -6,11 +6,12 @@
 class ServerConfig {
 public:
     int listen;
-    std::string server_name;
+    std::vector<std::string> server_name;
     std::string root;
     std::string index;
-    std::string client_max_body_size;
+    long client_max_body_size;
     std::map<std::string, std::string> error_page;
+    bool autoindex;
     std::vector<LocationConfig> locations;
 
 };
@@ -20,3 +21,21 @@ public:
     std::vector<ServerConfig> servers; // lets say i have 2 server, 2 object of ServerConfig, each object of ServerConfig has 2 object of LocationConfig, so i have 4 object of LocationConfig in total.
 
 };
+
+
+parse_port(directive_value) → convert to int and set listen
+{
+    std::stringstream ss(directive_value);
+    long nmber;
+    ss >> nmber;
+    client_max_body_size = nmber * 1024 * 1024; // convert to bytes
+}
+    
+
+// sets_default_values() {
+//     listen = 80;
+//     server_name = "localhost";
+//     root = "./www/html";
+//     index = "index.html";
+//     client_max_body_size = "1M";
+// }
