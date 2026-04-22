@@ -3,13 +3,13 @@
 #include "HttpRequest.hpp"
 #include <string>
 #include <vector>
-#include <StringUtils.hpp>
+#include "StringUtils.hpp"
 
 class HttpParser
 {
 private:
   std::string buffer;
-  void HandleHeaderEnd(HttpRequest &request);
+  void handleHeaderEnd(HttpRequest &request);
   void parseRequestLine(HttpRequest &request);
   void parseHeaders(HttpRequest &request);
   void parseBody(HttpRequest &request);

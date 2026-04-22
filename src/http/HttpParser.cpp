@@ -40,9 +40,9 @@ void HttpParser::parseRequestLine(HttpRequest &request)
   request.setVersion(parts[2]);
   request.setState(HEADERS);
   buffer.erase(0, lineEnd + 2);
-};
+}
 
-void HttpParser::HandleHeaderEnd(HttpRequest &request)
+void HttpParser::handleHeaderEnd(HttpRequest &request)
 {
   request.setState(BODY);
 
@@ -52,7 +52,7 @@ void HttpParser::HandleHeaderEnd(HttpRequest &request)
   std::vector<char> leftOver(buffer.begin(), buffer.end());
   request.appendToBody(leftOver);
   buffer.clear();
-};
+}
 
 void HttpParser::parseHeaders(HttpRequest &request)
 {
@@ -64,7 +64,7 @@ void HttpParser::parseHeaders(HttpRequest &request)
     std::string line = buffer.substr(0, headerEnd);
 
     if (line.empty())
-      return HandleHeaderEnd(request);
+      return handleHeaderEnd(request);
 
     size_t pos = line.find(":");
 
@@ -74,13 +74,13 @@ void HttpParser::parseHeaders(HttpRequest &request)
     std::string key = StringTrim(line.substr(0, pos));
     std::string value = StringTrim(line.substr(pos + 1));
 
-    if (!key.empty() && !value.empty())
+    if (!key.empty())
       request.setHeader(key, value);
 
     buffer.erase(0, headerEnd + 2);
     headerEnd = buffer.find("\r\n");
   }
-};
+}
 
 void HttpParser::parseBody(HttpRequest &request)
 {
