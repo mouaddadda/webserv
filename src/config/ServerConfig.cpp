@@ -1,7 +1,7 @@
 #include "ServerConfig.hpp"
 
 
-size_t braces_counter = 0;
+int braces_counter = 0;
 
 
 std::string trimLine(const std::string& str)
