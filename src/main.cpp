@@ -1,7 +1,24 @@
-#include <iostream>
+#include "../inc/config/ServerConfig.hpp"
 
-int main()
+
+int main(int argc, char **argv)
 {
-  std::cout << "Web Server is running..." << std::endl;
-  return 0;
+    if (argc != 2)
+    {
+        std::cerr << "Usage: ./webserv [configuration file]" << std::endl;
+        return 1;
+    }
+
+    try {
+        Server obj;
+        obj.parse_config(argv[1]);
+        obj.print_servers();
+
+    }
+    catch (const std::invalid_argument& e) {
+        std::cerr << e.what() << std::endl;
+        return (1);
+    }
+
+    return 0;
 }

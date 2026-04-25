@@ -11,7 +11,10 @@ NETWORK_DIR	= $(SRC_DIR)/network
 UTILS_DIR		= $(SRC_DIR)/utils
 
 
-SRCS = $(SRC_DIR)/main.cpp $(HTTP_DIR)/HttpRequest.cpp $(HTTP_DIR)/HttpParser.cpp $(UTILS_DIR)/StringUtils.cpp
+SRCS = $(SRC_DIR)/main.cpp \
+	$(wildcard $(CONFIG_DIR)/*.cpp) \
+	$(HTTP_DIR)/HttpRequest.cpp $(HTTP_DIR)/HttpParser.cpp \
+	$(UTILS_DIR)/StringUtils.cpp
 
 OBJS        = $(SRCS:.cpp=.o)
 
@@ -19,6 +22,9 @@ all : $(NAME)
 
 $(NAME) : $(OBJS)
 	$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
+
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS) $(INC_DIR) -c $< -o $@
 
 clean :
 	rm -f $(OBJS)
