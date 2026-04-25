@@ -27,9 +27,14 @@ public:
     bool autoindex;
     long client_max_body_size;
     // bool autoindex_set; // maybe use it to check if defined of no
-    std::string cgi_pass;
-    std::map<std::string, std::string> returns;
+    std::vector<std::string> cgi_pass;
+    std::map<long, std::string> returns;
 
-    LocationConfig create_location_object();
+    static LocationConfig create_location_object();
+
+    // void parse_allow_methods(std::string valueStr, LocationConfig &locationObj);
 };
+
+void parse_allow_methods(std::string valueStr, LocationConfig &locationObj);
+void parse_cgi(std::string valueStr, LocationConfig &locationObj);
 

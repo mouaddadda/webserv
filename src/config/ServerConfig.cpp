@@ -1,14 +1,5 @@
 #include "ServerConfig.hpp"
 
-void PrintVec(std::vector<std::string> pairs) {
-    std::vector<std::string>::const_iterator it;
-    for (it = pairs.begin(); it != pairs.end(); ++it) {
-        std::cout << "|" << *it << "|" << " ";
-    }
-    std::cout << std::endl;
-
-}
-
 
 size_t braces_counter = 0;
 
@@ -35,27 +26,6 @@ std::string trimComment(const std::string &line)
     return line.substr(0, p);
 }
 
-
-// std::string parse_server_directive(const std::string serverLine) {
-//     std::istringstream iss(line);
-//     std::string directive;
-//     iss >> directive;
-
-
-// }
-
-// "    listen 8080 442 1223;   # error"
-// listen 8080 442 1223;   # error
-//     server_name localhost 10024.45; # okay
-
-//     root www/html;    
-//     index index.html;
-
-//     client_max_body_size 10;
-    
-//     error_page 404 www/html/404.html;    
-//     error_page 404 ./errors/404.html;
-
 long converToInt(std::string valueStr) {
     std::stringstream ss(valueStr);
     long port;
@@ -75,7 +45,6 @@ void parse_port(std::string valueStr, ServerConfig &SrvConfig)
 }
 
 void parse_server_name(std::string valueStr, ServerConfig &SrvConfig) {
-
     std::stringstream ss(valueStr);
     std::string address;
 
@@ -83,23 +52,7 @@ void parse_server_name(std::string valueStr, ServerConfig &SrvConfig) {
     {
         SrvConfig.server_name.push_back(address);
     }
-    
-    //PrintVec(SrvConfig.server_name);
 }
-
-void parse_allow_methods(std::string valueStr, LocationConfig &locationObj) {
-
-    std::stringstream ss(valueStr);
-    std::string address;
-
-    while (ss >> address)
-    {
-        locationObj.allow_methods.push_back(address);
-    }
-    
-}
-
-
 
 bool isInteger(const std::string& s) {
     if (s.empty()) 
@@ -112,6 +65,17 @@ bool isInteger(const std::string& s) {
     }
     return true;
 }
+
+bool check_autoindex(std::string valueStr)
+{
+    if (valueStr == "on")
+        return true;
+    else if (valueStr == "off")
+        return false;
+    else
+        throw std::invalid_argument("Error: InValid autoindex!");
+}
+
 
 //  Error numbers range is - [300-600).
 // error_page 404;
@@ -133,7 +97,6 @@ void parse_error_pages(std::string valueStr, ServerConfig &SrvConfig) {
     if (isInteger(path)) {
         throw std::invalid_argument("Error: Invalid error_page path");
     }
-
     for (size_t i = 0; i < tokens.size() - 1; i++) {
         if (!isInteger(tokens[i])) {
             throw std::invalid_argument("Error: Invalid error code in error_page");
@@ -147,55 +110,42 @@ void parse_error_pages(std::string valueStr, ServerConfig &SrvConfig) {
     }
 }
 
-void autoindex_location(std::string valueStr, LocationConfig &locationObj)
-{
-    if (valueStr == "on")
-        locationObj.autoindex = true;
-    else if (valueStr == "off")
-        locationObj.autoindex = false;
+std::string parse_key_value(std::string valueStr) {
+    std::string value;
+    std::string leftover;
+    std::stringstream ss(valueStr);
+
+    ss >> value; // index.htl
+
+    if (ss >> leftover) // somethings else
+        throw std::invalid_argument("Error: contains more than one argument");
+
+    return value;
+}
+
+
+void parse_returns(std::string valueStr, LocationConfig &locationObj) {
+    std::stringstream ss(valueStr);
+    std::string path;
+    std::string sts_code;
+
+    ss >> sts_code;
+    ss >> path;
+
+    long status_code = converToInt(sts_code);
+    if (status_code < 300 || status_code > 599) {
+        throw std::invalid_argument("Error: Error code out of range in error_page");
+    }
+    if (path.empty())
+        locationObj.returns[status_code];
     else
-        throw std::invalid_argument("Error: InValid autoindex!");
+        locationObj.returns[status_code] = path;
+
 }
 
-void check_autoindex(std::string valueStr, ServerConfig &SrvConfig)
-{
-    if (valueStr == "on")
-        SrvConfig.autoindex = true;
-    else if (valueStr == "off")
-        SrvConfig.autoindex = false;
-    else
-        throw std::invalid_argument("Error: InValid autoindex!");
-}
-
-
-LocationConfig create_location_object() {
-    LocationConfig locationCfg;  
-    locationCfg.location_type = "";
-    locationCfg.allow_methods.push_back("GET");
-    locationCfg.root = "./www/html";
-    locationCfg.index = "index.html";
-    locationCfg.autoindex = false;
-    locationCfg.client_max_body_size = 1*1024*1024;
-    locationCfg.cgi_pass = "";
-
-    // std::map<std::string, std::string> returns;
-    return locationCfg;
-}
-
-// void parse_location(std::string valueStr, ServerConfig &SrvConfig) {
-
-    
-// }
-// location /upload { # sd
-// location /upload  # sd
-
-// location /upload {        
-// 	    allow_methods GET POST DELETE;        
-// 	    root www/upload;    
-//     }
 int isValidLocationHeader(const std::string &line, ServerConfig &SrvConfig, std::ifstream &file) {
     int brace_cnt = 0;
-    LocationConfig locationObj = create_location_object();
+    LocationConfig locationObj = LocationConfig::create_location_object();
 
     std::string all_keywords = trimLine(trimComment(line)); // "         #     "
     if (all_keywords.empty()) // has no job i guess
@@ -255,15 +205,18 @@ int isValidLocationHeader(const std::string &line, ServerConfig &SrvConfig, std:
         if (directive == "allow_methods") {
             parse_allow_methods(value, locationObj);
         } else if (directive == "root") {
-            locationObj.root = value;
+            locationObj.root = parse_key_value(value);
         } else if (directive == "index") {
-            locationObj.index = value;
+            locationObj.index = parse_key_value(value);
         } else if (directive == "client_max_body_size") {
             locationObj.client_max_body_size = converToInt(value);
         } else if (directive == "autoindex") {
-            autoindex_location(value, locationObj);
-        }
-        else {
+            locationObj.autoindex = check_autoindex(value);
+        } else if (directive == "cgi") {
+            parse_cgi(value, locationObj);
+        } else if (directive == "return") {
+            parse_returns(value, locationObj);
+        } else {
             return 0; // error found something else
         }
     }
@@ -340,7 +293,7 @@ static bool parse_server_directive(std::ifstream &file, Server &serverObj) {
             return 0;
 
         std::string value = trimLine(all_keyword.substr(pos + 1, last_pos - (pos + 1))); // 8080
-        if (value.empty())
+        if (value.empty()) // cases (if only key found like (listen ;))
             return 0;
 
         if (directive == "listen") {
@@ -348,15 +301,15 @@ static bool parse_server_directive(std::ifstream &file, Server &serverObj) {
         } else if (directive == "server_name") {
             parse_server_name(value, SrvConfig);
         } else if (directive == "root") {
-            SrvConfig.root = value;
+            SrvConfig.root = parse_key_value(value);
         } else if (directive == "index") {
-            SrvConfig.index = value;
+            SrvConfig.index = parse_key_value(value);
         } else if (directive == "client_max_body_size") {
             set_body_size(value, SrvConfig);
         } else if (directive == "error_page") {
             parse_error_pages(value, SrvConfig);
         } else if (directive == "autoindex") {
-            check_autoindex(value, SrvConfig);
+            SrvConfig.autoindex = check_autoindex(value);
         }
         else if (directive == "location") {
             return 0;
@@ -465,16 +418,20 @@ void Server::print_servers() const {
                 std::cout << *methodIt << " ";
             }
             std::cout << std::endl;
+
+            std::cout << "  cgi: ";
+            std::vector<std::string>::const_iterator cgii;
+            for (cgii = loc.cgi_pass.begin(); cgii != loc.cgi_pass.end(); ++cgii) {
+                std::cout << *cgii << " ";
+            }
+            std::cout << std::endl;
+
+            std::cout << "returns:" << std::endl;
+            std::map<long, std::string>::const_iterator retur;
+            for (retur = loc.returns.begin(); retur != loc.returns.end(); ++retur) {
+                std::cout << "  " << retur->first << " -> " << retur->second << std::endl;
+            }
         }
     }
     std::cout << "======================================" << std::endl;
 }
-
-// best way to write it
-// if yes:
-//     next token must be {
-//     anything else → ❌ error
-// if no:
-//     go to next line
-//     skip empty lines
-//     expect {
