@@ -84,5 +84,5 @@ void HttpParser::parseHeaders(HttpRequest &request)
 
 void HttpParser::parseBody(HttpRequest &request)
 {
-  (void)request;
+  request.setState(COMPLETE);
 }
