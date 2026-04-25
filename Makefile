@@ -10,7 +10,8 @@ NETWORK_DIR	= network
 UTILS_DIR		= utils
 SRC_DIR			= src
 
-SRCS = $(SRC_DIR)/main.cpp $(SRC_DIR)/$(CONFIG_DIR)/*.cpp
+SRCS = $(SRC_DIR)/main.cpp \
+	$(wildcard $(SRC_DIR)/$(CONFIG_DIR)/*.cpp)
 
 OBJS        = $(SRCS:.cpp=.o)
 
@@ -18,6 +19,9 @@ all : $(NAME)
 
 $(NAME) : $(OBJS)
 	$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
+
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS) $(INC_DIR) -c $< -o $@
 
 clean :
 	rm -f $(OBJS)
