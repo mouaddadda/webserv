@@ -1,5 +1,6 @@
 #include "ServerConfig.hpp"
 #include "Socket.hpp"
+#include "ServerManager.hpp"
 
 int main(int argc, char **argv)
 {
@@ -11,16 +12,16 @@ int main(int argc, char **argv)
 
     try
     {
-        Server obj;
-        obj.parse_config(argv[1]);
-        // obj.print_servers();
+        Server configServer;
+        configServer.parse_config(argv[1]);
+
+        ServerManager manager(configServer.getServers());
+
+        manager.run();
     }
     catch (const std::invalid_argument &e)
     {
         std::cerr << e.what() << std::endl;
-        return (1);
     }
-    Socket::setupListeningSocket(20, "something");
-
     return 0;
 }

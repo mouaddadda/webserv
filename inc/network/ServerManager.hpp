@@ -1,0 +1,29 @@
+#pragma once
+
+#include <vector>
+#include <map>
+#include <sys/epoll.h>
+#include <iostream>
+#include <unistd.h>
+#include "Socket.hpp"
+#include "Client.hpp"
+#include "ServerConfig.hpp"
+
+class ServerManager
+{
+
+private:
+  int epollFd;
+  std::map<int, ServerConfig> listeningSockets;
+  std::map<int, Client> clients;
+
+public:
+  ServerManager(const std::vector<ServerConfig> &configs);
+  ~ServerManager();
+
+  void run();
+  void acceptNewConnection(int listeningFd);
+  void closeClientConnection(int clientFd);
+  bool isListeningSocket(int fd) const;
+  void handleClientData(int fd);
+};
