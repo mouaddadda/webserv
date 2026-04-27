@@ -3,20 +3,19 @@ CXX         = c++
 INC_DIR     = -I inc -I inc/config -I inc/http -I inc/network -I inc/cgi -I inc/utils
 CXXFLAGS    = -Wall -Wextra -Werror -std=c++98 $(INC_DIR)
 
-SRC_DIR			= src
-CGI_DIR			= $(SRC_DIR)/cgi
-CONFIG_DIR	= $(SRC_DIR)/config
-HTTP_DIR		= $(SRC_DIR)/http
-NETWORK_DIR	= $(SRC_DIR)/network
-UTILS_DIR		= $(SRC_DIR)/utils
+SRC_DIR            = src
+CGI_DIR            = $(SRC_DIR)/cgi
+CONFIG_DIR    = $(SRC_DIR)/config
+HTTP_DIR        = $(SRC_DIR)/http
+NETWORK_DIR    = $(SRC_DIR)/network
+UTILS_DIR        = $(SRC_DIR)/utils
 
 
 SRCS = $(SRC_DIR)/main.cpp $(HTTP_DIR)/HttpRequest.cpp $(HTTP_DIR)/HttpParser.cpp $(UTILS_DIR)/StringUtils.cpp \
-		$(CONFIG_DIR)/Location_utils.cpp  $(CONFIG_DIR)/LocationConfig.cpp $(CONFIG_DIR)/Server_utils.cpp $(CONFIG_DIR)/ServerConfig.cpp \
-		$(NETWORK_DIR)/ServerManager.cpp $(NETWORK_DIR)/Client.cpp $(NETWORK_DIR)/Socket
+        $(CONFIG_DIR)/Location_utils.cpp  $(CONFIG_DIR)/LocationConfig.cpp $(CONFIG_DIR)/Server_utils.cpp $(CONFIG_DIR)/ServerConfig.cpp \
+        $(NETWORK_DIR)/Socket.cpp
 
-
-OBJS        = $(SRCS:.cpp=.o)
+OBJS = $(SRCS:.cpp=.o)
 
 all : $(NAME)
 

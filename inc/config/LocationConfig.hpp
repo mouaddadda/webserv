@@ -53,8 +53,6 @@ public:
     void addCgiPass(const std::string &value);
     void setReturn(long statusCode, const std::string &target);
 
-    // static LocationConfig create_location_object();
-
 };
 
 void parse_allow_methods(std::string valueStr, LocationConfig &locationObj);

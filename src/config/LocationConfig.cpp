@@ -1,8 +1,8 @@
 #include "LocationConfig.hpp"
 #include "ServerConfig.hpp"
 
-
-void parse_allow_methods(std::string valueStr, LocationConfig &locationObj) {
+void parse_allow_methods(std::string valueStr, LocationConfig &locationObj)
+{
 
     std::stringstream ss(valueStr);
     std::string address;
@@ -13,7 +13,8 @@ void parse_allow_methods(std::string valueStr, LocationConfig &locationObj) {
     }
 }
 
-void parse_cgi(std::string valueStr, LocationConfig &locationObj) {
+void parse_cgi(std::string valueStr, LocationConfig &locationObj)
+{
 
     std::stringstream ss(valueStr);
     std::string execut;
@@ -24,7 +25,8 @@ void parse_cgi(std::string valueStr, LocationConfig &locationObj) {
     }
 }
 
-long converToInt(std::string valueStr) {
+long converToInt(std::string valueStr)
+{
     std::stringstream ss(valueStr);
     long port;
     char leftover;
@@ -34,64 +36,87 @@ long converToInt(std::string valueStr) {
     return port;
 }
 
-void parse_returns(std::string valueStr, LocationConfig &locationObj) {
+void parse_returns(std::string valueStr, LocationConfig &locationObj)
+{
     std::stringstream ss(valueStr);
     std::string sts_code;
     std::string path;
     std::string leftover;
 
-    if (!(ss >> sts_code)) {
+    if (!(ss >> sts_code))
+    {
         throw std::invalid_argument("Error: Missing status code in return directive");
     }
 
     long status_code = converToInt(sts_code);
-    if (status_code < 300 || status_code > 599) {
+    if (status_code < 300 || status_code > 599)
+    {
         throw std::invalid_argument("Error: code out of range in return directive");
     }
 
-    if (ss >> path) {
-        if (ss >> leftover) {
+    if (ss >> path)
+    {
+        if (ss >> leftover)
+        {
             throw std::invalid_argument("Error: Too many arguments in return directive");
         }
         locationObj.setReturn(status_code, path);
         return;
-    } else {
+    }
+    else
+    {
         throw std::invalid_argument("Error: missing the path return directive");
     }
     locationObj.setReturn(status_code, "");
 }
 
-
-
-int locationHeader_helper(std::string value, std::string directive, LocationConfig &locationObj) {
-    if (directive == "allow_methods") {
+int locationHeader_helper(std::string value, std::string directive, LocationConfig &locationObj)
+{
+    if (directive == "allow_methods")
+    {
         parse_allow_methods(value, locationObj);
-    } else if (directive == "root") {
+    }
+    else if (directive == "root")
+    {
         locationObj.setRoot(parse_key_value(value));
-    } else if (directive == "index") {
+    }
+    else if (directive == "index")
+    {
         locationObj.setIndex(parse_key_value(value));
-    } else if (directive == "client_max_body_size") {
+    }
+    else if (directive == "client_max_body_size")
+    {
         locationObj.setClientMaxBodySize(set_body_size(value));
-    } else if (directive == "autoindex") {
+    }
+    else if (directive == "autoindex")
+    {
         locationObj.setAutoindex(check_autoindex(value));
-    } else if (directive == "cgi") {
+    }
+    else if (directive == "cgi")
+    {
         parse_cgi(value, locationObj);
-    } else if (directive == "return") {
+    }
+    else if (directive == "return")
+    {
         parse_returns(value, locationObj);
-    } else {
+    }
+    else
+    {
         return 0;
     }
     return 1;
 }
 
-int isValidLocationHeader(const std::string &line, ServerConfig &SrvConfig, std::ifstream &file) {
+int isValidLocationHeader(const std::string &line, ServerConfig &SrvConfig, std::ifstream &file)
+{
     int brace_cnt = 0;
     LocationConfig locationObj;
     std::string all_keywords = trimLine(trimComment(line)); // "         #     "
-    if (all_keywords.empty()) // has no job i guess
+    if (all_keywords.empty())                               // has no job i guess
         return 0;
     std::string::size_type pos = all_keywords.find("{");
-    if (pos == std::string::npos) {
+    if (pos == std::string::npos)
+    {
         brace_cnt++;
     }
     // location /upload
@@ -99,25 +124,30 @@ int isValidLocationHeader(const std::string &line, ServerConfig &SrvConfig, std:
     std::string locatn;
     std::stringstream ss(line);
     ss >> locatn; // location
-    ss >> path; // contains: /upload   need to handle   /upload smethig
+    ss >> path;   // contains: /upload   need to handle   /upload smethig
     if (path.empty() || path[0] != '/')
         throw std::invalid_argument("Error: location PATH is not Valid!");
     locationObj.setLocationType(path); // save /upload
     std::string line2;
     while (std::getline(file, line2))
     {
-        std::string all_keyword = trimLine(trimComment(line2)); // 	    allow_methods GET POST DELETE;    
-        if (all_keyword.empty()) // found nothing or #
+        std::string all_keyword = trimLine(trimComment(line2)); // 	    allow_methods GET POST DELETE;
+        if (all_keyword.empty())                                // found nothing or #
             continue;
-        else if (all_keyword == "{") {
+        else if (all_keyword == "{")
+        {
             brace_cnt++;
-            continue;;
-        } else if (all_keyword == "}") {
+            continue;
+            ;
+        }
+        else if (all_keyword == "}")
+        {
             brace_cnt--;
             break;
-        } else if (brace_cnt > 2 || brace_cnt < 0)
+        }
+        else if (brace_cnt > 2 || brace_cnt < 0)
             throw std::invalid_argument("Error: found more than one { or }");
-        std::string::size_type pos = all_keyword.find(" ");  // allow_methods   pos   GET POST DELETE;   
+        std::string::size_type pos = all_keyword.find(" "); // allow_methods   pos   GET POST DELETE;
         std::string::size_type last_pos = all_keyword.find(";");
         if (pos == std::string::npos || last_pos == std::string::npos)
             return 0;
@@ -128,7 +158,8 @@ int isValidLocationHeader(const std::string &line, ServerConfig &SrvConfig, std:
         std::string value = trimLine(all_keyword.substr(pos + 1, last_pos - (pos + 1))); // 8080
         if (value.empty())
             return 0;
-        if (!locationHeader_helper(value, directive, locationObj)){
+        if (!locationHeader_helper(value, directive, locationObj))
+        {
             return 0;
         }
     }
@@ -136,4 +167,3 @@ int isValidLocationHeader(const std::string &line, ServerConfig &SrvConfig, std:
     SrvConfig.addLocation(locationObj);
     return 1;
 }
-
