@@ -7,7 +7,7 @@ ServerManager::ServerManager(const std::vector<ServerConfig> &configs)
   if (epollFd == -1)
     throw std::runtime_error("Failed to create epoll instance");
 
-  for (size_t i = 0; configs.size() > i; i++)  // loop  for  every server  config  and  create  a  listening socket for it
+  for (size_t i = 0; configs.size() > i; i++) // loop  for  every server  config  and  create  a  listening socket for it
   {
     int port = static_cast<int>(configs[i].getListen());
 
@@ -20,7 +20,7 @@ ServerManager::ServerManager(const std::vector<ServerConfig> &configs)
     struct epoll_event event;
     event.events = EPOLLIN;
     event.data.fd = listenFd;
-    if (epoll_ctl(epollFd, EPOLL_CTL_ADD, listenFd, &event) == -1) 
+    if (epoll_ctl(epollFd, EPOLL_CTL_ADD, listenFd, &event) == -1)
     {
       close(listenFd);
       throw std::runtime_error("Fatal: Failed to add listening socket to epoll");
@@ -77,13 +77,13 @@ bool ServerManager::isListeningSocket(int fd) const
 
 void ServerManager::run()
 {
-  struct epoll_event events[100];
+  struct epoll_event events[MAX_EVENTS];
   int readyCount;
 
   while (true)
   {
 
-    readyCount = epoll_wait(epollFd, events, 100, -1); // this is the epoll wait  for  any  action from any user then it  give you the list  of  all the active fds
+    readyCount = epoll_wait(epollFd, events, MAX_EVENTS, -1); // this is the epoll wait  for  any  action from any user then it  give you the list  of  all the active fds
     if (readyCount == -1)
     {
       std::cout << "Failed to wait for epoll events\n";
