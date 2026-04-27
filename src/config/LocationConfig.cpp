@@ -138,7 +138,6 @@ int isValidLocationHeader(const std::string &line, ServerConfig &SrvConfig, std:
         {
             brace_cnt++;
             continue;
-            ;
         }
         else if (all_keyword == "}")
         {

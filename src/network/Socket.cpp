@@ -1,6 +1,7 @@
 #include "Socket.hpp"
 #include <arpa/inet.h> 
-#include <netdb.h>   
+#include <netdb.h>  
+#include <unistd.h>
 
 int Socket::setupListeningSocket(int port, const std::string& host) {
 
@@ -32,11 +33,16 @@ int Socket::setupListeningSocket(int port, const std::string& host) {
     address.sin_family = AF_INET;
     address.sin_port = htons(port);
     
-    if (bind(fd_Server, (struct sockaddr *)&address, sizeof(address)) == -1)
+    if (bind(fd_Server, (struct sockaddr *)&address, sizeof(address)) == -1) {
+        close(fd_Server);
         throw std::invalid_argument("Error: Bind failed. Port in use?");
+        
+    }
 
-    if (listen(fd_Server, 10) == -1) 
+    if (listen(fd_Server, 10) == -1) {
+        close(fd_Server);
         throw std::invalid_argument("Error: Listen failed");
+    }
 
     return fd_Server;
 }
