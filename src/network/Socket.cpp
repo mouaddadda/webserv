@@ -7,6 +7,9 @@ int Socket::setupListeningSocket(int port, const std::string& host) {
     (void) host;
     struct sockaddr_in address;
 
+    // use memset 
+    // memset(&address, 0, sizeof(address));
+
     int fd_Server = socket(AF_INET, SOCK_STREAM, 0);
     if (fd_Server == -1)
         throw std::invalid_argument("Error: with socket creation.");
@@ -31,6 +34,9 @@ int Socket::setupListeningSocket(int port, const std::string& host) {
     
     if (bind(fd_Server, (struct sockaddr *)&address, sizeof(address)) == -1)
         throw std::invalid_argument("Error: Bind failed. Port in use?");
+
+    if (listen(fd_Server, 10) == -1) 
+        throw std::invalid_argument("Error: Listen failed");
 
     return fd_Server;
 }
