@@ -20,6 +20,7 @@ int Socket::setupListeningSocket(int port, const std::string& host) {
     // 2. Set options
     int opt = 1;
     if (setsockopt(fd_Server, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) == -1) {
+
         close(fd_Server);
         throw std::invalid_argument("Error: with set options Failed.");
     }
