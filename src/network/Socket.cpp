@@ -15,7 +15,15 @@ int Socket::setupListeningSocket(int port, const std::string& host) {
     if (fd_Server == -1)
         throw std::invalid_argument("Error: with socket creation.");
     
-    address.sin_addr.s_addr = INADDR_ANY; // host 102.10.01
+    address.sin_addr.s_addr = INADDR_ANY; // host 102.10.01 , 0.0.0.0
+
+    // 2. Set options
+    int opt = 1;
+    if (setsockopt(fd_Server, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) == -1) {
+
+        close(fd_Server);
+        throw std::invalid_argument("Error: with set options Failed.");
+    }
     // in_addr_t ip = inet_addr(host.c_str());
     // if (ip != INADDR_NONE) {
     //     address.sin_addr.s_addr = ip;
