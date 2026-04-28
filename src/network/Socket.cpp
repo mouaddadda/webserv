@@ -15,7 +15,7 @@ int Socket::setupListeningSocket(int port, const std::string& host) {
     if (fd_Server == -1)
         throw std::invalid_argument("Error: with socket creation.");
     
-    address.sin_addr.s_addr = INADDR_ANY; // host 102.10.01 , 0.0.0.0
+    address.sin_addr.s_addr = INADDR_ANY; // host 102.10.01
 
     // 2. Set options
     int opt = 1;
@@ -47,7 +47,7 @@ int Socket::setupListeningSocket(int port, const std::string& host) {
         
     }
 
-    if (listen(fd_Server, 10) == -1) {
+    if (listen(fd_Server, 10) == -1) { // SOMAXCONN : usually 128 or more
         close(fd_Server);
         throw std::invalid_argument("Error: Listen failed");
     }
@@ -60,6 +60,7 @@ int Socket::acceptNewClient(int listeningFd) {
     struct sockaddr_in client_addr;
     socklen_t client_len = sizeof(client_addr);
 
+    // client_addr & client_len are Optional you can set them to NULL 
     int client_fd = accept(listeningFd, (struct sockaddr *)&client_addr, &client_len);
     if (client_fd == -1) {
         throw std::invalid_argument("Error: Failed to grab connection.");
