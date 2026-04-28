@@ -32,16 +32,61 @@ ServerManager::ServerManager(const std::vector<ServerConfig> &configs)
 
 ServerManager::~ServerManager()
 {
+  // TODO : on the end  close  the other fd ;
 }
 
 void ServerManager::handleClientData(int fd)
 {
-  (void)fd;
+  char buffer[BUFFER_SIZE];
+
+  int readedBytes = recv(fd, buffer, BUFFER_SIZE, 0);
+
+  if (readedBytes == 0)
+  {
+    std::cout << "Client on FD " << fd << " disconnected gracefully.\n";
+    return closeClientConnection(fd);
+  }
+  else if (readedBytes < 0)
+  {
+    // recv() returns -1 on a network error
+    std::cerr << "Error: Failed to read from FD " << fd << ".\n";
+    return closeClientConnection(fd);
+  }
+
+  clients[fd].updateLastActiveTime();
+
+  std::vector<char> data(buffer, buffer + readedBytes);
+
+  clients[fd].getParser().parser(clients[fd].getRequest(), data);
+
+  if (clients[fd].getRequest().getState() == COMPLETE)
+  {
+    std::cout << "--- Successfully parsed entire request for FD " << fd << " ---\n";
+    std::cout << "Method: " << clients[fd].getRequest().getMethod() << "\n";
+    std::cout << "Path: " << clients[fd].getRequest().getPath() << "\n";
+    std::cout << "HTTP Version: " << clients[fd].getRequest().getVersion() << "\n";
+    std::cout << "Headers:\n";
+
+    for (std::map<std::string, std::string>::const_iterator it = clients[fd].getRequest().getHeaders().begin(); it != clients[fd].getRequest().getHeaders().end(); ++it)
+    {
+      std::cout << "  " << it->first << ": " << it->second << "\n";
+    }
+  }
 }
 
 void ServerManager::acceptNewConnection(int listeningFd)
 {
-  int clientFd = Socket::acceptNewClient(listeningFd);
+  int clientFd = -1;
+  try
+  {
+    clientFd = Socket::acceptNewClient(listeningFd);
+  }
+  catch (const std::exception &e)
+  {
+    std::cerr << "Error accepting new client connection: " << e.what() << std::endl;
+    return;
+  }
+
   if (clientFd == -1)
   {
     std::cerr << "Failed to accept new client connection\n";
@@ -84,19 +129,21 @@ void ServerManager::run()
   {
 
     readyCount = epoll_wait(epollFd, events, MAX_EVENTS, -1); // this is the epoll wait  for  any  action from any user then it  give you the list  of  all the active fds
-    if (readyCount == -1)
-    {
-      std::cout << "Failed to wait for epoll events\n";
-      break;
-    }
+    if (readyCount < 0)
+      continue;
 
     for (int i = 0; i < readyCount; i++)
     {
       int activeFd = events[i].data.fd;
 
+      // if (events[i].events & (EPOLLERR | EPOLLHUP)) //to  handel  when a  client close  its  connection without  sending  a  request or  when  there is  an error in the connection
+      // {
+      //   closeClientConnection(activeFd);
+      //   continue;
+      // }
       if (isListeningSocket(activeFd))
         acceptNewConnection(activeFd);
-      else if (events[i].events & EPOLLIN) // here  we  use  the  bit  was  operators to  know  the orrect  flag
+      else if (events[i].events & EPOLLIN) // here  we  use  the  bit  was  operators to  know  the correct  flag
         handleClientData(activeFd);
     }
   }
