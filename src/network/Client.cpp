@@ -26,3 +26,13 @@ void Client::updateLastActiveTime()
 {
   lastActiveTime = time(NULL);
 }
+
+HttpParser &Client::getParser()
+{
+  return parser;
+}
+
+HttpRequest &Client::getRequest()
+{
+  return request;
+}
