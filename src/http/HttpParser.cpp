@@ -10,14 +10,24 @@ HttpParser::~HttpParser()
 
 void HttpParser::parser(HttpRequest &request, const std::vector<char> &data)
 {
+
   if (request.getState() == REQUEST_LINE || request.getState() == HEADERS)
     buffer.append(data.begin(), data.end());
+
   else if (request.getState() == BODY)
-    request.appendToBody(data);
+  {
+    if (request.getIsChunked())
+      buffer.append(data.begin(), data.end());
+    else
+      request.appendToBody(data);
+  }
+
   if (request.getState() == REQUEST_LINE)
     parseRequestLine(request);
+
   if (request.getState() == HEADERS)
     parseHeaders(request);
+
   if (request.getState() == BODY)
     parseBody(request);
 }
@@ -30,7 +40,7 @@ void HttpParser::parseRequestLine(HttpRequest &request)
     return;
 
   std::string requestLine = buffer.substr(0, lineEnd);
-  std::vector<std::string> parts = StringSplit(requestLine, " ");
+  std::vector<std::string> parts = stringSplit(requestLine, " ");
 
   if (parts.size() != 3)
     return request.setState(ERROR_STATE);
@@ -77,7 +87,14 @@ void HttpParser::parseHeaders(HttpRequest &request)
     if (!key.empty())
       request.setHeader(key, value);
 
-    buffer.erase(0, headerEnd + 2);
+    if (key == "Content-Length")
+      request.setContentLength(std::strtoul(value.c_str(), NULL, 10));
+
+    if (key == "Transfer-Encoding" && value == "chunked")
+      request.setIsChunked(true);
+
+    buffer.erase(0, headerEnd + 2); // here  we remove  the header from the buffer line and  we  add +2  to remove the  remaning parts \r\n
+
     headerEnd = buffer.find("\r\n");
   }
 }

@@ -60,14 +60,16 @@ void ServerManager::handleClientData(int fd)
 
   if (clients[fd].getRequest().getState() == COMPLETE)
   {
-    HttpRequest &parsedRequest = clients[fd].getRequest();
+    std::cout << "--- Successfully parsed entire request for FD " << fd << " ---\n";
+    std::cout << "Method: " << clients[fd].getRequest().getMethod() << "\n";
+    std::cout << "Path: " << clients[fd].getRequest().getPath() << "\n";
+    std::cout << "HTTP Version: " << clients[fd].getRequest().getVersion() << "\n";
+    std::cout << "Headers:\n";
 
-    int originalSocket = clients[fd].getServerListenFd();
-    ServerConfig &targetConfig = listeningSockets[originalSocket];
-
-    // Router router;
-
-    // router.resolveRoute(parsedRequest, targetConfig);
+    for (std::map<std::string, std::string>::const_iterator it = clients[fd].getRequest().getHeaders().begin(); it != clients[fd].getRequest().getHeaders().end(); ++it)
+    {
+      std::cout << "  " << it->first << ": " << it->second << "\n";
+    }
   }
 }
 
@@ -100,7 +102,7 @@ void ServerManager::acceptNewConnection(int listeningFd)
     return;
   }
 
-  clients[clientFd] = Client(clientFd , listeningFd); // store the client  in the  clients map so we can  track it and  handel it later when we get data from it
+  clients[clientFd] = Client(clientFd, listeningFd); // store the client  in the  clients map so we can  track it and  handel it later when we get data from it
   std::cout << "Accepted new client connection (FD: " << clientFd << ")" << std::endl;
 }
 
