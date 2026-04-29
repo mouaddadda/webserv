@@ -46,9 +46,8 @@ void ServerManager::handleClientData(int fd)
     std::cout << "Client on FD " << fd << " disconnected gracefully.\n";
     return closeClientConnection(fd);
   }
-  else if (readedBytes < 0)
+  else if (readedBytes < 0) // recv() returns -1 on a network error
   {
-    // recv() returns -1 on a network error
     std::cerr << "Error: Failed to read from FD " << fd << ".\n";
     return closeClientConnection(fd);
   }
@@ -61,16 +60,14 @@ void ServerManager::handleClientData(int fd)
 
   if (clients[fd].getRequest().getState() == COMPLETE)
   {
-    std::cout << "--- Successfully parsed entire request for FD " << fd << " ---\n";
-    std::cout << "Method: " << clients[fd].getRequest().getMethod() << "\n";
-    std::cout << "Path: " << clients[fd].getRequest().getPath() << "\n";
-    std::cout << "HTTP Version: " << clients[fd].getRequest().getVersion() << "\n";
-    std::cout << "Headers:\n";
+    HttpRequest &parsedRequest = clients[fd].getRequest();
 
-    for (std::map<std::string, std::string>::const_iterator it = clients[fd].getRequest().getHeaders().begin(); it != clients[fd].getRequest().getHeaders().end(); ++it)
-    {
-      std::cout << "  " << it->first << ": " << it->second << "\n";
-    }
+    int originalSocket = clients[fd].getServerListenFd();
+    ServerConfig &targetConfig = listeningSockets[originalSocket];
+
+    // Router router;
+
+    // router.resolveRoute(parsedRequest, targetConfig);
   }
 }
 
@@ -103,7 +100,7 @@ void ServerManager::acceptNewConnection(int listeningFd)
     return;
   }
 
-  clients[clientFd] = Client(clientFd);
+  clients[clientFd] = Client(clientFd , listeningFd); // store the client  in the  clients map so we can  track it and  handel it later when we get data from it
   std::cout << "Accepted new client connection (FD: " << clientFd << ")" << std::endl;
 }
 

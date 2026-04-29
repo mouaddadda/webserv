@@ -4,7 +4,7 @@ Client::Client() : fd(-1), lastActiveTime(std::time(NULL))
 {
 }
 
-Client::Client(int fd) : fd(fd), lastActiveTime(std::time(NULL))
+Client::Client(int fd, int serverListenFd) : fd(fd), lastActiveTime(std::time(NULL)), serverListenFd(serverListenFd)
 {
 }
 
@@ -35,4 +35,9 @@ HttpParser &Client::getParser()
 HttpRequest &Client::getRequest()
 {
   return request;
+}
+
+int Client::getServerListenFd() const
+{
+  return serverListenFd;
 }
