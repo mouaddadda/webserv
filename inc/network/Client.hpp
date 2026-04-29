@@ -11,10 +11,11 @@ private:
 
   HttpParser parser;
   HttpRequest request;
+  int serverListenFd;
 
 public:
   Client();
-  Client(int fd);
+  Client(int fd, int serverListenFd);
   ~Client();
 
   int getFd() const;
@@ -22,4 +23,5 @@ public:
   void updateLastActiveTime();
   HttpParser &getParser();
   HttpRequest &getRequest();
+  int getServerListenFd() const;
 };
