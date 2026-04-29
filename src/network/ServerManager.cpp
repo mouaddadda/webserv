@@ -72,6 +72,7 @@ void ServerManager::handleClientData(int fd)
       std::cout << "  " << it->first << ": " << it->second << "\n";
     }
   }
+  
 }
 
 void ServerManager::acceptNewConnection(int listeningFd)
