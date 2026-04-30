@@ -14,6 +14,7 @@ private:
   void parseRequestLine(HttpRequest &request);
   void parseHeaders(HttpRequest &request);
   void parseBody(HttpRequest &request);
+  void parseChunkedBody(HttpRequest &request);
 
 public:
   HttpParser();

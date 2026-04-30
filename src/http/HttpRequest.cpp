@@ -36,6 +36,11 @@ const std::vector<char> &HttpRequest::getBody() const
   return body;
 }
 
+const std::string &HttpRequest::getQuery() const
+{
+  return query;
+}
+
 size_t HttpRequest::getContentLength() const
 {
   return contentLength;
@@ -71,6 +76,11 @@ void HttpRequest::setState(ParseState state)
 void HttpRequest::setHeader(const std::string &key, const std::string &value)
 {
   headers[key] = value;
+}
+
+void HttpRequest::setQuery(const std::string &query)
+{
+  this->query = query;
 }
 
 void HttpRequest::setContentLength(size_t length)
