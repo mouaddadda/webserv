@@ -23,6 +23,9 @@ private:
   std::string version;
   std::map<std::string, std::string> headers;
   std::vector<char> body;
+  std::string query;
+  size_t contentLength;
+  bool isChunked;
 
 public:
   HttpRequest();
@@ -34,6 +37,9 @@ public:
   const std::string &getVersion() const;
   const std::map<std::string, std::string> &getHeaders() const;
   const std::vector<char> &getBody() const;
+  const std::string &getQuery() const;
+  size_t getContentLength() const;
+  bool getIsChunked() const;
 
   // Setters
   void setState(ParseState state);
@@ -42,4 +48,7 @@ public:
   void setVersion(const std::string &version);
   void setHeader(const std::string &key, const std::string &value);
   void appendToBody(const std::vector<char> &data);
+  void setQuery(const std::string &query);
+  void setContentLength(size_t length);
+  void setIsChunked(bool isChunked);
 };

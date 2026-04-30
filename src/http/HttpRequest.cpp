@@ -1,6 +1,6 @@
 #include "HttpRequest.hpp"
 
-HttpRequest::HttpRequest() : state(REQUEST_LINE)
+HttpRequest::HttpRequest() : state(REQUEST_LINE), contentLength(0), isChunked(false)
 {
 }
 
@@ -36,6 +36,21 @@ const std::vector<char> &HttpRequest::getBody() const
   return body;
 }
 
+const std::string &HttpRequest::getQuery() const
+{
+  return query;
+}
+
+size_t HttpRequest::getContentLength() const
+{
+  return contentLength;
+}
+
+bool HttpRequest::getIsChunked() const
+{
+  return isChunked;
+}
+
 // Setters
 
 void HttpRequest::setMethod(const std::string &method)
@@ -61,6 +76,21 @@ void HttpRequest::setState(ParseState state)
 void HttpRequest::setHeader(const std::string &key, const std::string &value)
 {
   headers[key] = value;
+}
+
+void HttpRequest::setQuery(const std::string &query)
+{
+  this->query = query;
+}
+
+void HttpRequest::setContentLength(size_t length)
+{
+  contentLength = length;
+}
+
+void HttpRequest::setIsChunked(bool isChunked)
+{
+  this->isChunked = isChunked;
 }
 
 void HttpRequest::appendToBody(const std::vector<char> &data)
