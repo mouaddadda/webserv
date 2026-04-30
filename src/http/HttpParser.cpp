@@ -71,7 +71,10 @@ void HttpParser::handleHeaderEnd(HttpRequest &request)
 
   std::map<std::string, std::string> headers = request.getHeaders();
 
-  if (request.getVersion() == "HTTP/1.1" && headers.find("Host") == headers.end()) // if the  host  is missing on this  spicific  http vers then  its  a  error 
+  if (request.getVersion() == "HTTP/1.1" && headers.find("Host") == headers.end()) // if the  host  is missing on this  spicific  http vers then  its  a  error
+    return request.setState(ERROR_STATE);
+
+  if (request.getIsChunked() && headers.find("Content-Length") != headers.end()) // if the  request is chunked and  has content length  its  a  error because  the content length is not valid for chunked requests
     return request.setState(ERROR_STATE);
 
   request.setState(BODY);
@@ -108,7 +111,14 @@ void HttpParser::parseHeaders(HttpRequest &request)
       request.setHeader(key, value);
 
     if (key == "Content-Length")
-      request.setContentLength(std::strtoul(value.c_str(), NULL, 10));
+    {
+      char *endptr;
+
+      request.setContentLength(std::strtoul(value.c_str(), &endptr, 10));
+
+      if (*endptr != '\0' || value.c_str() == endptr) // if there are  non numeric characters in the content length value then  its  an error
+        return request.setState(ERROR_STATE);
+    }
 
     if (key == "Transfer-Encoding" && value == "chunked")
       request.setIsChunked(true);
