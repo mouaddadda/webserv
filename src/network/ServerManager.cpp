@@ -1,5 +1,6 @@
 #include "ServerManager.hpp"
 #include "Defaults.hpp"
+#include "Router.hpp"
 
 ServerManager::ServerManager(const std::vector<ServerConfig> &configs)
 {
@@ -65,9 +66,9 @@ void ServerManager::handleClientData(int fd)
     int originalSocket = clients[fd].getServerListenFd();
     ServerConfig &targetConfig = listeningSockets[originalSocket];
 
-    // Router router;
+    Router router;
 
-    // router.resolveRoute(parsedRequest, targetConfig);
+    router.resolveRoute(parsedRequest, targetConfig);
   }
   
 }

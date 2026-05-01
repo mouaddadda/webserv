@@ -15,6 +15,7 @@ int main(int argc, char **argv)
     {
         Server configServer;
         configServer.parse_config(argv[1]);
+        configServer.print_servers();
 
         ServerManager manager(configServer.getServers());
 

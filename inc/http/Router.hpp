@@ -6,24 +6,36 @@
 #include "LocationConfig.hpp"
 #include <string>
 #include <sys/stat.h> // Required for stat() to check file existence
+#include <sstream>
+#include <cctype>
+#include <cstdlib>
+#include <sys/stat.h>
+#include <unistd.h>
 
 class Router
 {
 private:
     std::string physicalPath;
     int         statusCode;
+    // std::string error_path;
     std::string redirectUrl; // Added to handle 301/302 redirects
 
     // Internal helper functions
-    bool isMethodAllowed(const std::string& method, const LocationConfig& loc) const;
+    bool isMethodAllowed(const std::string& method, const LocationConfig& loc) ;
     bool isDirectory(const std::string& path) const;
     bool fileExists(const std::string& path) const;
     void resolveCustomErrorPage(const ServerConfig& server, int code);
+    std::vector<LocationConfig>::const_iterator findLongestMatchLocation(
+        const std::string& url_path, 
+        const std::vector<LocationConfig>& locations);
+    void resolvePathType(
+        const std::string& full_path,
+        const std::string& effective_index,
+        const LocationConfig& location,
+        const ServerConfig& server);
 
 public:
     Router();
-    Router(const Router& other);
-    Router& operator=(const Router& other);
     ~Router();
 
     // The main engine for Track A
@@ -33,43 +45,11 @@ public:
     const std::string& getPhysicalPath() const;
     int getStatusCode() const;
     const std::string& getRedirectUrl() const;
+    const std::string& getErrorPath() const;
+    void setPhysicalPath(const std::string& path);
+
 };
 
 #endif
 
 
-// 👉 Longest prefix match
-// Example:
-// location / {}
-// location /upload {}
-// location /upload/images {}
-
-// Request:    /upload/images/logo.png
-// 👉 Match:   /upload/images
-
-// Request:    /
-// 👉 Match:   /
-
-size = 1;
-longest_match = '/'
-std::string::size_type pos= 0;
-while (locations ) {
-    pos = URL.find("/", pos+1); // pos = 7
-    std::string part_path = substr(0, pos); // (1) /upload  (2) /upload/images
-    if (part_path == location[0] && longest_math.size() < part_path)
-        longest_match = part_path;// (1) /upload
-}
-
-
-
-✅ Step 3: Build physical path
-location /upload {
-    root www/files;
-}
-
-Request:  /upload/file.txt
-👉 Remove prefix: /file.txt
-location.path = /upload
-
-relative = uri.substr(location.path.length()); //    /file.txt
-full_path = location.root + relative; //            www/files/file.txt

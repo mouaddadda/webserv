@@ -1,6 +1,28 @@
 #include "LocationConfig.hpp"
 #include "ServerConfig.hpp"
 
+std::string normalizeUri(std::string  url_path) {
+    std::string normalized_path;
+    bool last_was_slash = false;
+
+    for (size_t i = 0; i < url_path.length(); ++i) {
+        if (url_path[i] == '/') { // /
+            if (!last_was_slash) {
+                normalized_path += '/';
+                last_was_slash = true;
+            }
+        } else {
+            normalized_path += url_path[i];
+            last_was_slash = false;
+        }
+    }
+    if (normalized_path.length() > 1 && normalized_path[normalized_path.length() - 1] == '/') {
+        normalized_path = normalized_path.substr(0, normalized_path.length() - 1);
+    }
+    return normalized_path;
+}
+
+
 void parse_allow_methods(std::string valueStr, LocationConfig &locationObj)
 {
 
@@ -9,6 +31,8 @@ void parse_allow_methods(std::string valueStr, LocationConfig &locationObj)
 
     while (ss >> address)
     {
+        if (address != "GET" && address != "POST" && address != "DELETE")
+            throw std::invalid_argument("Error: Invalid method in allow_methods directive");
         locationObj.addAllowMethod(address);
     }
 }
@@ -127,7 +151,8 @@ int isValidLocationHeader(const std::string &line, ServerConfig &SrvConfig, std:
     ss >> path;   // contains: /upload   need to handle   /upload smethig
     if (path.empty() || path[0] != '/')
         throw std::invalid_argument("Error: location PATH is not Valid!");
-    locationObj.setLocationType(path); // save /upload
+
+    locationObj.setLocationType(normalizeUri(path)); // save /upload
     std::string line2;
     while (std::getline(file, line2))
     {
@@ -162,6 +187,9 @@ int isValidLocationHeader(const std::string &line, ServerConfig &SrvConfig, std:
             return 0;
         }
     }
+    // added this
+    locationObj.applyServerDefaults(SrvConfig);
+
     // push location object to the class Server config
     SrvConfig.addLocation(locationObj);
     return 1;
