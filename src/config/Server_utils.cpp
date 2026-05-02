@@ -1,7 +1,10 @@
 #include "ServerConfig.hpp"
 
 ServerConfig::ServerConfig() : listen(0),
-                               root("./www/html"), index("index.html")
+                               root(""),
+                               index(""),
+                               client_max_body_size(0),
+                               autoindex(false)
 {
     server_name.push_back("localhost");
 }

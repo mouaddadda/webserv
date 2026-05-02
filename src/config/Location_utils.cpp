@@ -1,9 +1,15 @@
 #include "LocationConfig.hpp"
+#include "ServerConfig.hpp"
 
 LocationConfig::LocationConfig() : location_type(""),
-                                   root("./www/html"), index("index.html"), client_max_body_size(0)
+                                   root(""),
+                                   index(""),
+                                   autoindex(false),
+                                   has_autoindex(false),
+                                   client_max_body_size(0),
+                                   has_client_max_body_size(false)
 {
-    allow_methods.push_back("GET");
+    
 }
 
 const std::string &LocationConfig::getLocationType() const
@@ -50,6 +56,7 @@ bool LocationConfig::getAutoindex() const
 void LocationConfig::setAutoindex(bool value)
 {
     autoindex = value;
+    has_autoindex = true;
 }
 long LocationConfig::getClientMaxBodySize() const
 {
@@ -58,6 +65,7 @@ long LocationConfig::getClientMaxBodySize() const
 void LocationConfig::setClientMaxBodySize(long value)
 {
     client_max_body_size = value;
+    has_client_max_body_size = true;
 }
 std::vector<std::string> &LocationConfig::getCgiPass()
 {
@@ -82,4 +90,16 @@ const std::map<long, std::string> &LocationConfig::getReturns() const
 void LocationConfig::setReturn(long statusCode, const std::string &target)
 {
     returns[statusCode] = target;
+}
+// added this 
+void LocationConfig::applyServerDefaults(const ServerConfig &server)
+{
+    if (root.empty())
+        root = server.getRoot();
+    if (index.empty())
+        index = server.getIndex();
+    if (!has_autoindex)
+        autoindex = server.getAutoindex();
+    if (!has_client_max_body_size)
+        client_max_body_size = server.getClientMaxBodySize();
 }

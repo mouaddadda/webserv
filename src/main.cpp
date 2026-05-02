@@ -2,6 +2,7 @@
 #include "Socket.hpp"
 #include "ServerManager.hpp"
 
+
 int main(int argc, char **argv)
 {
     if (argc != 2)
@@ -14,6 +15,7 @@ int main(int argc, char **argv)
     {
         Server configServer;
         configServer.parse_config(argv[1]);
+        configServer.print_servers();
 
         ServerManager manager(configServer.getServers());
 
