@@ -23,7 +23,7 @@ std::vector<LocationConfig>::const_iterator Router::findLongestMatchLocation(
 {
     std::vector<LocationConfig>::const_iterator it;
     std::string longest_match = "";
-    std::vector<LocationConfig>::const_iterator win_location = locations.begin();
+    std::vector<LocationConfig>::const_iterator win_location = locations.end(); // default to end() if no match found
 
     std::cout << "[Router] matching location for path: " << url_path << std::endl;
     for (it = locations.begin(); it != locations.end(); it++)
@@ -62,6 +62,7 @@ void Router::resolvePathType(const std::string& full_path, const std::string& ef
         std::cout << "[Router] path is a regular file" << std::endl;
         if (access(full_path.c_str(), R_OK) == 0) {
             this->statusCode = 200;
+            setPhysicalPath(full_path);
             std::cout << "[Router] file is readable -> serve file" << std::endl;
         } else {
             std::cout << "[Router] file exists but not readable -> 403" << std::endl;
@@ -90,19 +91,12 @@ void Router::resolvePathType(const std::string& full_path, const std::string& ef
             }
         }
     } else {
-        std::cout << "[Router] path does not exist" << std::endl;
-        if (location.getAutoindex()) {
-            this->statusCode = 200;
-            setPhysicalPath(full_path);
-            std::cout << "[Router] autoindex enabled -> generate listing for parent" << std::endl;
-        } else {
-            std::cout << "[Router] path is neither file nor directory -> 404" << std::endl;
-            resolveCustomErrorPage(server, 404);
-        }
+        std::cout << "[Router] path is neither file nor directory -> 404" << std::endl;
+        resolveCustomErrorPage(server, 404);
     }
 }
 
-void Router::resolveRoute(const HttpRequest& request, const ServerConfig& server) {
+void Router::resolveRoute(const HttpRequest& request, const ServerConfig& server, Client &client) {
     std::cout << "\n\n[Router] request method: " << request.getMethod() << std::endl;
     std::cout << "[Router] request path  : " << request.getPath() << std::endl;
 
@@ -120,6 +114,11 @@ void Router::resolveRoute(const HttpRequest& request, const ServerConfig& server
     //     url_path = "/" + url_path;
 
     std::vector<LocationConfig>::const_iterator win_location = findLongestMatchLocation(url_path, locations);
+    if (win_location == locations.end()) {
+        std::cout << "[Router] no matching location found -> 404" << std::endl;
+        resolveCustomErrorPage(server, 404);
+        return;
+    }
 
     std::string longest_match = win_location->getLocationType();
     std::cout << "[Router] selected location: " << longest_match << std::endl;
@@ -145,6 +144,9 @@ void Router::resolveRoute(const HttpRequest& request, const ServerConfig& server
         effective_index = server.getIndex();
 
     bool method_allowed = isMethodAllowed(request.getMethod(), *win_location);
+
+    // std::string cgi_path = win_location->getCgiPass();
+
     std::cout << "[Router] method allowed: " << (method_allowed ? "yes" : "no") << std::endl;
 
     if (method_allowed) {

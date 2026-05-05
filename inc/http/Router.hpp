@@ -11,6 +11,8 @@
 #include <cstdlib>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "Client.hpp"
+
 
 class Router
 {
