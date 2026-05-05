@@ -6,11 +6,11 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
-#include <string>
 #include <cctype>
 #include <cstdlib>
 #include <exception>
 #include <stdexcept>
+
 
 class ServerConfig;
 
@@ -23,7 +23,9 @@ private:
     std::string root;
     std::string index;
     bool autoindex;
+    bool has_autoindex;
     long client_max_body_size;
+    bool has_client_max_body_size;
     std::vector<std::string> cgi_pass;
     std::map<long, std::string> returns;
 
@@ -52,6 +54,7 @@ public:
     void setClientMaxBodySize(long value);
     void addCgiPass(const std::string &value);
     void setReturn(long statusCode, const std::string &target);
+    void applyServerDefaults(const ServerConfig &server);
 
 };
 
@@ -66,4 +69,6 @@ std::string trimLine(const std::string& str);
 std::string trimComment(const std::string &line);
 bool check_autoindex(std::string valueStr);
 long set_body_size(std::string valueStr);
+std::string normalizeUri(std::string  url_path);
+
 
