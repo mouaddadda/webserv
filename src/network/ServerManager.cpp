@@ -68,9 +68,10 @@ void ServerManager::handleClientData(int fd)
 
     Router router;
 
-    router.resolveRoute(parsedRequest, targetConfig);
+    router.resolveRoute(parsedRequest, targetConfig, clients[fd]);
+
+    // TODO : handel file upload
   }
-  
 }
 
 void ServerManager::acceptNewConnection(int listeningFd)

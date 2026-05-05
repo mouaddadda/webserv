@@ -13,6 +13,10 @@ private:
   HttpRequest request;
   int serverListenFd;
 
+  // to handel the CGI
+  bool isCgi;
+  std::string cgiPath;
+
 public:
   Client();
   Client(int fd, int serverListenFd);
@@ -23,5 +27,9 @@ public:
   void updateLastActiveTime();
   HttpParser &getParser();
   HttpRequest &getRequest();
+  bool getIsCgi() const;
+  void setIsCgi(bool isCgi);
+  const std::string &getCgiPath() const;
+  void setCgiPath(const std::string &path);
   int getServerListenFd() const;
 };
