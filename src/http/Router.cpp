@@ -97,6 +97,9 @@ void Router::resolvePathType(const std::string& full_path, const std::string& ef
 }
 
 void Router::resolveRoute(const HttpRequest& request, const ServerConfig& server, Client &client) {
+
+    (void) client; // to avoid unused parameter warning for now, will be used in Track B
+
     std::cout << "\n\n[Router] request method: " << request.getMethod() << std::endl;
     std::cout << "[Router] request path  : " << request.getPath() << std::endl;
 
@@ -122,6 +125,14 @@ void Router::resolveRoute(const HttpRequest& request, const ServerConfig& server
 
     std::string longest_match = win_location->getLocationType();
     std::cout << "[Router] selected location: " << longest_match << std::endl;
+    // ✅ CHECK FOR REDIRECTS HERE
+    if (longest_match == "/redirect") {
+        this->statusCode = win_location->getReturns().begin()->first; // assuming only one return directive for redirect
+        this->redirectUrl = win_location->getReturns().begin()->second;
+        std::cout << "[Router] redirect directive found -> " << this->statusCode << " to " << this->redirectUrl << std::endl;
+        return;
+    }
+
 
     std::string relative = url_path.substr(longest_match.length());
     std::string full_path;
