@@ -102,7 +102,7 @@ void ServerManager::acceptNewConnection(int listeningFd)
     return;
   }
 
-  clients[clientFd] = Client(clientFd , listeningFd); // store the client  in the  clients map so we can  track it and  handel it later when we get data from it
+  clients[clientFd] = Client(clientFd, listeningFd); // store the client  in the  clients map so we can  track it and  handel it later when we get data from it
   std::cout << "Accepted new client connection (FD: " << clientFd << ")" << std::endl;
 }
 
