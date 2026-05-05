@@ -31,6 +31,7 @@ std::vector<LocationConfig>::const_iterator Router::findLongestMatchLocation(
         const std::string &loc_path = it->getLocationType();
         bool is_match = false;
 
+
         std::cout << "[Router] checking location vectors: " << loc_path << std::endl;
 
         if (loc_path.empty())
@@ -38,14 +39,12 @@ std::vector<LocationConfig>::const_iterator Router::findLongestMatchLocation(
 
         if (loc_path == "/")
             is_match = true;
-        else if (url_path.size() >= loc_path.size() && url_path.compare(0, loc_path.size(), loc_path) == 0)
+        else if (url_path.size() >= loc_path.size() && url_path.compare(0, loc_path.size(), loc_path) == 0) // /upload/text.txt
         {
-            if (url_path.size() == loc_path.size() || url_path[loc_path.size()] == '/')
+            if (url_path.size() == loc_path.size() || url_path[loc_path.size()] == '/') // path /upload2
                 is_match = true;
         }
-
         std::cout << "[Router]  prefix match: " << (is_match ? "yes" : "no") << std::endl;
-
         if (is_match && loc_path.size() > longest_match.size())
         {
             longest_match = loc_path;
@@ -53,7 +52,6 @@ std::vector<LocationConfig>::const_iterator Router::findLongestMatchLocation(
             std::cout << "[Router]   new longest match: " << longest_match << std::endl;
         }
     }
-
     return win_location;
 }
 
@@ -115,10 +113,11 @@ void Router::resolveRoute(const HttpRequest& request, const ServerConfig& server
     }
 
     std::string url_path = request.getPath();
-    if (url_path.empty())
-        url_path = "/";
-    else if (url_path[0] != '/')
-        url_path = "/" + url_path;
+    // mouad alwa lbrowser dima kayzid "/" f l'url ila ma kaynach, hadchi 3lash kanb9aw n3awdou n7aydouha
+    // if (url_path.empty())
+    //     url_path = "/";
+    // else if (url_path[0] != '/')
+    //     url_path = "/" + url_path;
 
     std::vector<LocationConfig>::const_iterator win_location = findLongestMatchLocation(url_path, locations);
 
