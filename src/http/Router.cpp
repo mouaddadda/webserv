@@ -56,8 +56,16 @@ std::vector<LocationConfig>::const_iterator Router::findLongestMatchLocation(
 }
 
 void Router::resolvePathType(const std::string& full_path, const std::string& effective_index, 
-    const LocationConfig& location, const ServerConfig& server)
+    const LocationConfig& location, const ServerConfig& server, Client &client)
 {
+    if (client.getIsCgi()) {
+        if (isCgiRequest(full_path, location, client))
+            std::cout << "[Router] CGI request detected -> set physicalPath to CGI script: " << std::endl;
+        else {
+            resolveCustomErrorPage(server, 403); // 403 Forbidden, Extension not found in CGI map
+            return;
+        }
+    }
     if (fileExists(full_path)) {
         std::cout << "[Router] path is a regular file" << std::endl;
         if (access(full_path.c_str(), R_OK) == 0) {
@@ -96,9 +104,34 @@ void Router::resolvePathType(const std::string& full_path, const std::string& ef
     }
 }
 
-void Router::resolveRoute(const HttpRequest& request, const ServerConfig& server, Client &client) {
+// added this
+static std::string extract_ext(std::string  cgiFile) {
+    std::string extention;
 
-    (void) client; // to avoid unused parameter warning for now, will be used in Track B
+    std::string::size_type pos = cgiFile.find(".");
+    if (pos != std::string::npos) {
+        extention = cgiFile.substr(pos);
+    }
+    return extention;
+}
+
+bool Router::isCgiRequest(const std::string& path, const LocationConfig& location, Client &client) {
+    std::string ext = extract_ext(path);
+    const std::map<std::string, std::string>& cgi_pass = location.getCgiPass();
+    std::map<std::string, std::string>::const_iterator it = cgi_pass.find(ext);
+
+    if (it != cgi_pass.end()) {
+        this->statusCode = 200;
+        setPhysicalPath(it->second);
+        // client.setIsCgi(true);
+        client.setCgiPath(it->second);
+        return true;
+    }
+    return false;
+}
+
+
+void Router::resolveRoute(const HttpRequest& request, const ServerConfig& server, Client &client) {
 
     std::cout << "\n\n[Router] request method: " << request.getMethod() << std::endl;
     std::cout << "[Router] request path  : " << request.getPath() << std::endl;
@@ -108,6 +141,7 @@ void Router::resolveRoute(const HttpRequest& request, const ServerConfig& server
         std::cout << "[Router] no locations in server config -> stop" << std::endl;
         return;
     }
+
 
     std::string url_path = request.getPath();
     // mouad alwa lbrowser dima kayzid "/" f l'url ila ma kaynach, hadchi 3lash kanb9aw n3awdou n7aydouha
@@ -123,16 +157,21 @@ void Router::resolveRoute(const HttpRequest& request, const ServerConfig& server
         return;
     }
 
+    this->rootPath = win_location->getRoot() + "/";
+
     std::string longest_match = win_location->getLocationType();
     std::cout << "[Router] selected location: " << longest_match << std::endl;
-    // ✅ CHECK FOR REDIRECTS HERE
-    if (longest_match == "/redirect") {
+    if (longest_match == "/redirect" && isMethodAllowed(request.getMethod(), *win_location)) {
         this->statusCode = win_location->getReturns().begin()->first; // assuming only one return directive for redirect
         this->redirectUrl = win_location->getReturns().begin()->second;
         std::cout << "[Router] redirect directive found -> " << this->statusCode << " to " << this->redirectUrl << std::endl;
         return;
     }
 
+    if (longest_match == "/cgi" ) {
+        client.setIsCgi(true);
+        std::cout << "[Router] CGI location matched, will check CGI pass later" << std::endl;
+    }
 
     std::string relative = url_path.substr(longest_match.length());
     std::string full_path;
@@ -161,7 +200,7 @@ void Router::resolveRoute(const HttpRequest& request, const ServerConfig& server
     std::cout << "[Router] method allowed: " << (method_allowed ? "yes" : "no") << std::endl;
 
     if (method_allowed) {
-        resolvePathType(full_path, effective_index, *win_location, server);
+        resolvePathType(full_path, effective_index, *win_location, server, client);
     } else {
         std::cout << "[Router] method not allowed -> 405" << std::endl;
         resolveCustomErrorPage(server, 405);
@@ -184,9 +223,11 @@ const std::string& Router::getRedirectUrl() const{
     return redirectUrl;
 }
 
-// const std::string& Router::getErrorPath() const {
-//     return error_path;
-// }
+const std::string &Router::getrootPath() const {
+    return rootPath;
+}
+
+
 
 
 bool Router::isDirectory(const std::string& path) const{

@@ -26,7 +26,7 @@ private:
     bool has_autoindex;
     long client_max_body_size;
     bool has_client_max_body_size;
-    std::vector<std::string> cgi_pass;
+    std::map<std::string, std::string> cgi_pass;
     std::map<long, std::string> returns;
 
 public:
@@ -40,8 +40,8 @@ public:
     const std::string &getIndex() const;
     bool getAutoindex() const;
     long getClientMaxBodySize() const;
-    std::vector<std::string> &getCgiPass();
-    const std::vector<std::string> &getCgiPass() const;
+    std::map<std::string, std::string> &getCgiPass();
+    const std::map<std::string, std::string> &getCgiPass() const;
     std::map<long, std::string> &getReturns();
     const std::map<long, std::string> &getReturns() const;
 
@@ -52,7 +52,7 @@ public:
     void setIndex(const std::string &value);
     void setAutoindex(bool value);
     void setClientMaxBodySize(long value);
-    void addCgiPass(const std::string &value);
+    void addCgiPass(const std::string &ext, const std::string &path);
     void setReturn(long statusCode, const std::string &target);
     void applyServerDefaults(const ServerConfig &server);
 

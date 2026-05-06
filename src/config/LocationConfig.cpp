@@ -41,12 +41,22 @@ void parse_cgi(std::string valueStr, LocationConfig &locationObj)
 {
 
     std::stringstream ss(valueStr);
-    std::string execut;
+    std::string ext, path;
 
-    while (ss >> execut)
-    {
-        locationObj.addCgiPass(execut);
-    }
+    if (!(ss >> ext))
+        throw std::invalid_argument("Error: missing CGI extension in cgi directive");
+    if (!(ss >> path))
+        throw std::invalid_argument("Error: missing CGI executable path in cgi directive");
+    std::string leftover;
+    if (ss >> leftover)
+        throw std::invalid_argument("Error: too many arguments in cgi directive");
+
+    if (ext.empty() || ext[0] != '.')
+        throw std::invalid_argument("Error: CGI extension must start with '.'");
+    if (path.empty())
+        throw std::invalid_argument("Error: CGI path is empty");
+
+    locationObj.addCgiPass(ext, path);
 }
 
 long converToInt(std::string valueStr)

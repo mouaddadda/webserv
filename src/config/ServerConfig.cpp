@@ -330,10 +330,10 @@ void Server::print_servers() const
             std::cout << std::endl;
 
             std::cout << "  cgi: ";
-            std::vector<std::string>::const_iterator cgii;
+            std::map<std::string, std::string>::const_iterator cgii;
             for (cgii = loc.getCgiPass().begin(); cgii != loc.getCgiPass().end(); ++cgii)
             {
-                std::cout << *cgii << " ";
+                std::cout << cgii->first << "->" << cgii->second << " ";
             }
             std::cout << std::endl;
 

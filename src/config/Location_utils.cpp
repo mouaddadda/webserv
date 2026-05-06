@@ -67,17 +67,17 @@ void LocationConfig::setClientMaxBodySize(long value)
     client_max_body_size = value;
     has_client_max_body_size = true;
 }
-std::vector<std::string> &LocationConfig::getCgiPass()
+std::map<std::string, std::string> &LocationConfig::getCgiPass()
 {
     return cgi_pass;
 }
-const std::vector<std::string> &LocationConfig::getCgiPass() const
+const std::map<std::string, std::string> &LocationConfig::getCgiPass() const
 {
     return cgi_pass;
 }
-void LocationConfig::addCgiPass(const std::string &value)
+void LocationConfig::addCgiPass(const std::string &ext, const std::string &path)
 {
-    cgi_pass.push_back(value);
+    cgi_pass[ext] = path;
 }
 std::map<long, std::string> &LocationConfig::getReturns()
 {

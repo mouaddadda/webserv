@@ -21,6 +21,7 @@ private:
     int statusCode;
     // std::string error_path;
     std::string redirectUrl; // Added to handle 301/302 redirects
+    std::string rootPath; // To store the root path for resolving relative paths
 
     // Internal helper functions
     bool isMethodAllowed(const std::string &method, const LocationConfig &loc);
@@ -34,7 +35,7 @@ private:
         const std::string &full_path,
         const std::string &effective_index,
         const LocationConfig &location,
-        const ServerConfig &server);
+        const ServerConfig &server, Client &client);
 
 public:
     Router();
@@ -42,9 +43,11 @@ public:
 
     // The main engine for Track A
     void resolveRoute(const HttpRequest &request, const ServerConfig &server, Client &client);
+    bool isCgiRequest(const std::string& path, const LocationConfig& location, Client &client);
 
     // Getters for Track B to consume
     const std::string &getPhysicalPath() const;
+    const std::string &getrootPath() const;
     int getStatusCode() const;
     const std::string &getRedirectUrl() const;
     const std::string &getErrorPath() const;
