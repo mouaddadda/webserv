@@ -82,7 +82,9 @@ void HttpParser::handleHeaderEnd(HttpRequest &request)
       return request.setState(ERROR_STATE); // if  not  header  error
   }
 
-  if (headers.find("Transfer-Encoding") != headers.end() && headers["Transfer-Encoding"].find("chunked") != std::string::npos)
+  std::map<std::string, std::string>::iterator teIt = headers.find("Transfer-Encoding");
+
+  if (teIt != headers.end() && teIt->second.find("chunked") != std::string::npos)
     tracker.setType(CHUNKED);
   else if (headers.find("Content-Length") != headers.end())
   {
@@ -199,6 +201,8 @@ bool HttpParser::processChunkSize(HttpRequest &request)
 
   if (size == 0)
   {
+    if (buffer.size() >= 2 && buffer.substr(0, 2) == "\r\n")
+      buffer.erase(0, 2);
     tracker.setComplete(true);
     if (!tracker.getHasBoundary())
       uploader.closeFile();
