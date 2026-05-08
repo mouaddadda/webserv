@@ -36,42 +36,94 @@ ServerManager::~ServerManager()
   // TODO : on the end  close  the other fd ;
 }
 
-void ServerManager::handleClientData(int fd)
+bool ServerManager::receiveNetworkData(int fd, Client &client)
 {
-  char buffer[BUFFER_SIZE];
 
+  char buffer[BUFFER_SIZE];
   int readedBytes = recv(fd, buffer, BUFFER_SIZE, 0);
 
   if (readedBytes == 0)
   {
     std::cout << "Client on FD " << fd << " disconnected gracefully.\n";
-    return closeClientConnection(fd);
+    closeClientConnection(fd);
+    return false;
   }
-  else if (readedBytes < 0) // recv() returns -1 on a network error
+  else if (readedBytes < 0)
   {
-    std::cerr << "Error: Failed to read from FD " << fd << ".\n";
-    return closeClientConnection(fd);
+    std::cerr << "Error : receiving network data from FD " << fd << std::endl;
+    closeClientConnection(fd);
+    return false;
   }
 
-  clients[fd].updateLastActiveTime();
+  client.updateLastActiveTime();
 
   std::vector<char> data(buffer, buffer + readedBytes);
 
-  clients[fd].getParser().parser(clients[fd].getRequest(), data);
+  client.getParser().feed(data);
 
-  if (clients[fd].getRequest().getState() == COMPLETE)
+  return true;
+}
+
+void ServerManager::handleBody(Client &client)
+{
+  HttpRequest &request = client.getRequest();
+  ServerConfig &serverCfg = listeningSockets[client.getServerListenFd()];
+
+  Router router;
+  router.resolveRoute(request, serverCfg, client);
+  request.setRouteStatusCode(router.getStatusCode());
+
+  client.getParser().prepareBodyDestination(request, router.getrootPath());
+
+  if (request.getRouteStatusCode() >= 400)
+    request.setState(ERROR_STATE);
+  else
+    request.setState(BODY);
+}
+
+void ServerManager::prepareResponse(Client &client)
+{
+  HttpRequest &request = client.getRequest();
+
+  if (request.getState() == ERROR_STATE)
   {
-    HttpRequest &parsedRequest = clients[fd].getRequest();
-
-    int originalSocket = clients[fd].getServerListenFd();
-    ServerConfig &targetConfig = listeningSockets[originalSocket];
-
-    Router router;
-
-    router.resolveRoute(parsedRequest, targetConfig, clients[fd]);
-
-    // TODO : handel file upload
+    // here we  get  back the nessesary  error  page
+    std::cout << "Building Error Response for FD " << client.getFd() << "\n";
   }
+  else if (client.getIsCgi())
+  {
+    // her do what  related  to the  cgi
+    std::cout << "Preparing CGI Execution for FD " << client.getFd() << "\n";
+  }
+  else
+  {
+    // TODO: Build a standard static HTTP response (e.g., "HTTP/1.1 200 OK...")
+    // to serve the requested HTML file, image, or directory listing.
+    std::cout << "Building Static File Response for FD " << client.getFd() << "\n";
+  }
+  // TODO: Once the response string is built and saved in the Client object,
+  // you MUST modify the epoll event for this FD to listen for EPOLLOUT instead of EPOLLIN!
+}
+
+void ServerManager::handleClientData(int fd)
+{
+  Client &currentClient = clients[fd];
+  HttpRequest &request = currentClient.getRequest();
+
+  if (!receiveNetworkData(fd, currentClient))
+    return;
+
+  currentClient.getParser().parse(request);
+
+  if (request.getState() == HEADERS_DONE)
+  {
+    handleBody(currentClient);
+    if (request.getState() == BODY)
+      currentClient.getParser().parse(request);
+  }
+
+  if (request.getState() == COMPLETE || request.getState() == ERROR_STATE)
+    prepareResponse(currentClient);
 }
 
 void ServerManager::acceptNewConnection(int listeningFd)

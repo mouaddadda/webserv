@@ -3,11 +3,13 @@
 #include <string>
 #include <map>
 #include <vector>
+#include "BodyTracker.hpp"
 
 enum ParseState
 {
   REQUEST_LINE,
   HEADERS,
+  HEADERS_DONE,
   BODY,
   COMPLETE,
   ERROR_STATE
@@ -22,10 +24,12 @@ private:
   std::string path;
   std::string version;
   std::map<std::string, std::string> headers;
-  std::vector<char> body;
   std::string query;
-  size_t contentLength;
-  bool isChunked;
+  int routeStatusCode;
+  std::string savedFilePath;
+
+  std::vector<char> body;
+  BodyTracker tracker;
 
 public:
   HttpRequest();
@@ -38,8 +42,9 @@ public:
   const std::map<std::string, std::string> &getHeaders() const;
   const std::vector<char> &getBody() const;
   const std::string &getQuery() const;
-  size_t getContentLength() const;
-  bool getIsChunked() const;
+  int getRouteStatusCode() const;
+  const std::string &getSavedFilePath() const;
+  BodyTracker &getTracker();
 
   // Setters
   void setState(ParseState state);
@@ -49,6 +54,6 @@ public:
   void setHeader(const std::string &key, const std::string &value);
   void appendToBody(const std::vector<char> &data);
   void setQuery(const std::string &query);
-  void setContentLength(size_t length);
-  void setIsChunked(bool isChunked);
+  void setRouteStatusCode(int code);
+  void setSavedFilePath(const std::string &path);
 };
