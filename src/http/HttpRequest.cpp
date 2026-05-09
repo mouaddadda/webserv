@@ -1,6 +1,6 @@
 #include "HttpRequest.hpp"
 
-HttpRequest::HttpRequest() : state(REQUEST_LINE), contentLength(0), isChunked(false)
+HttpRequest::HttpRequest() : state(REQUEST_LINE), routeStatusCode(0)
 {
 }
 
@@ -41,14 +41,19 @@ const std::string &HttpRequest::getQuery() const
   return query;
 }
 
-size_t HttpRequest::getContentLength() const
+int HttpRequest::getRouteStatusCode() const
 {
-  return contentLength;
+  return routeStatusCode;
 }
 
-bool HttpRequest::getIsChunked() const
+const std::string &HttpRequest::getSavedFilePath() const
 {
-  return isChunked;
+  return savedFilePath;
+}
+
+BodyTracker &HttpRequest::getTracker()
+{
+  return tracker;
 }
 
 // Setters
@@ -83,14 +88,14 @@ void HttpRequest::setQuery(const std::string &query)
   this->query = query;
 }
 
-void HttpRequest::setContentLength(size_t length)
+void HttpRequest::setRouteStatusCode(int code)
 {
-  contentLength = length;
+  routeStatusCode = code;
 }
 
-void HttpRequest::setIsChunked(bool isChunked)
+void HttpRequest::setSavedFilePath(const std::string &path)
 {
-  this->isChunked = isChunked;
+  savedFilePath = path;
 }
 
 void HttpRequest::appendToBody(const std::vector<char> &data)

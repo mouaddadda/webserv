@@ -58,6 +58,8 @@ std::vector<LocationConfig>::const_iterator Router::findLongestMatchLocation(
 void Router::resolvePathType(const std::string& full_path, const std::string& effective_index, 
     const LocationConfig& location, const ServerConfig& server, Client &client)
 {
+    
+
     if (client.getIsCgi()) {
         if (isCgiRequest(full_path, location, client))
             std::cout << "[Router] CGI request detected -> set physicalPath to CGI script: " << std::endl;
@@ -78,7 +80,13 @@ void Router::resolvePathType(const std::string& full_path, const std::string& ef
         }
     } else if (isDirectory(full_path)) {
         std::cout << "[Router] path is a directory" << std::endl;
+        
         std::string dir_path = full_path;
+        if (client.getRequest().getMethod() == "POST") {
+            this->statusCode = 200;
+            setPhysicalPath(full_path);
+            return;
+        }
         if (dir_path[dir_path.length() - 1] != '/')
             dir_path += '/';
         std::string index_path = dir_path + effective_index;
@@ -144,6 +152,7 @@ void Router::resolveRoute(const HttpRequest& request, const ServerConfig& server
 
 
     std::string url_path = request.getPath();
+    
     // mouad alwa lbrowser dima kayzid "/" f l'url ila ma kaynach, hadchi 3lash kanb9aw n3awdou n7aydouha
     // if (url_path.empty())
     //     url_path = "/";
@@ -156,6 +165,8 @@ void Router::resolveRoute(const HttpRequest& request, const ServerConfig& server
         resolveCustomErrorPage(server, 404);
         return;
     }
+
+
 
     this->rootPath = win_location->getRoot() + "/";
 
@@ -198,6 +209,7 @@ void Router::resolveRoute(const HttpRequest& request, const ServerConfig& server
     // std::string cgi_path = win_location->getCgiPass();
 
     std::cout << "[Router] method allowed: " << (method_allowed ? "yes" : "no") << std::endl;
+
 
     if (method_allowed) {
         resolvePathType(full_path, effective_index, *win_location, server, client);

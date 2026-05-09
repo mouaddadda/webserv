@@ -26,4 +26,7 @@ public:
   void closeClientConnection(int clientFd);
   bool isListeningSocket(int fd) const;
   void handleClientData(int fd);
+  bool receiveNetworkData(int fd, Client &client);
+  void handleBody(Client &client);
+  void prepareResponse(Client &client);
 };
