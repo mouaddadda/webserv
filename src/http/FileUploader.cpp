@@ -29,6 +29,9 @@ bool FileUploader::openFile(const std::string &path)
   currentFilePath = path;
   file.open(path.c_str(), std::ios::out | std::ios::binary | std::ios::app);
   isUploading = file.is_open();
+
+  if (!isUploading)
+    std::cerr << "[FileUploader] Error: Failed to open file at path: " << path << std::endl;
   return isUploading;
 }
 

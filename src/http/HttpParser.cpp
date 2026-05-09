@@ -1,6 +1,4 @@
 #include "HttpParser.hpp"
-#include <sstream>
-#include <ctime>
 
 HttpParser::HttpParser()
 {
@@ -83,20 +81,20 @@ void HttpParser::handleHeaderEnd(HttpRequest &request)
   }
 
   std::map<std::string, std::string>::iterator teIt = headers.find("Transfer-Encoding");
+  std::map<std::string, std::string>::iterator clIt = headers.find("Content-Length");
 
   if (teIt != headers.end() && teIt->second.find("chunked") != std::string::npos)
+  {
     tracker.setType(CHUNKED);
-  else if (headers.find("Content-Length") != headers.end())
+  }
+  else if (clIt != headers.end())
   {
     char *endptr;
-
     tracker.setType(LENGTH);
-
-    const std::string &clStr = headers["Content-Length"];
-
+    const std::string &clStr = clIt->second;
     tracker.setContentLength(std::strtoul(clStr.c_str(), &endptr, 10));
 
-    if (*endptr != '\0' || clStr.c_str() == endptr) // if there are  non numeric characters in the content length value then  its  an error
+    if (*endptr != '\0' || clStr.c_str() == endptr)
       return request.setState(ERROR_STATE);
   }
   else
@@ -142,14 +140,15 @@ void HttpParser::parseBody(HttpRequest &request)
 {
   BodyTracker &tracker = request.getTracker();
 
-  if (tracker.getType() == CHUNKED) //  if  we  have  the  data as chunks  then we  will resev  it  as  data  that have  boundarys
+  if (tracker.getHasBoundary())
+    return parseMultipartBody(request);
+
+  if (tracker.getType() == CHUNKED)
     parseChunkedBody(request);
   else if (tracker.getType() == LENGTH)
     parseLengthBody(request);
 
-  if (tracker.getHasBoundary())
-    parseMultipartBody(request);
-  else if (tracker.getComplete())
+  if (tracker.getComplete())
     request.setState(COMPLETE);
 }
 
@@ -170,7 +169,8 @@ void HttpParser::prepareBodyDestination(HttpRequest &request, const std::string 
   std::string safePath = uploader.buildUniquePath(rootPath, "", ext);
 
   request.setSavedFilePath(safePath);
-  uploader.openFile(safePath);
+  if (!uploader.openFile(safePath))
+    return request.setState(ERROR_STATE);
 }
 
 // this to  extract  the coming  chunk  size

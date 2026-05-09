@@ -1,3 +1,4 @@
+#include <cstdio>
 #include "ServerManager.hpp"
 #include "Defaults.hpp"
 #include "Router.hpp"
@@ -73,7 +74,9 @@ void ServerManager::handleBody(Client &client)
   router.resolveRoute(request, serverCfg, client);
   request.setRouteStatusCode(router.getStatusCode());
 
-  client.getParser().prepareBodyDestination(request, router.getrootPath());
+  std::string method = request.getMethod();
+  if (request.getRouteStatusCode() < 400 && method == "POST")
+    client.getParser().prepareBodyDestination(request, router.getrootPath());
 
   if (request.getRouteStatusCode() >= 400)
     request.setState(ERROR_STATE);
@@ -117,6 +120,18 @@ void ServerManager::handleClientData(int fd)
 
   if (request.getState() == HEADERS_DONE)
   {
+
+    // debug  all headers in cpp98
+
+    std::cout << "----------------------------Received Headers:\n";
+
+    for (std::map<std::string, std::string>::const_iterator it = request.getHeaders().begin(); it != request.getHeaders().end(); ++it)
+    {
+      std::cout << "Header: " << it->first << " => " << it->second << std::endl;
+    }
+
+    std::cout << "------------------------------End header" << std::endl;
+
     handleBody(currentClient);
     if (request.getState() == BODY)
       currentClient.getParser().parse(request);
