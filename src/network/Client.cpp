@@ -61,3 +61,8 @@ void Client::setCgiPath(const std::string &path)
 {
   cgiPath = path;
 }
+
+HttpResponse &Client::getResponse()
+{
+  return response;
+}

@@ -8,6 +8,7 @@
 #include "Socket.hpp"
 #include "Client.hpp"
 #include "ServerConfig.hpp"
+#include "ResponseBuilder.hpp"
 
 class ServerManager
 {
@@ -16,6 +17,9 @@ private:
   int epollFd;
   std::map<int, ServerConfig> listeningSockets;
   std::map<int, Client> clients;
+
+  void sendResponse(int fd);
+  void resetClient(Client &client);
 
 public:
   ServerManager(const std::vector<ServerConfig> &configs);
