@@ -4,6 +4,7 @@
 #include <iostream>
 #include "HttpResponse.hpp"
 #include "Client.hpp"
+#include "ServerConfig.hpp"
 
 class ResponseBuilder
 {
@@ -17,5 +18,5 @@ private:
   static void buildAutoIndexResponse(const std::string &physicalPath, const std::string &requestPath, HttpResponse &response);
 
 public:
-  static void generateResponse(Client &client);
+  static void generateResponse(Client &client , ServerConfig &serverConfig);
 };

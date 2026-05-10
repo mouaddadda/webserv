@@ -16,6 +16,7 @@ private:
 
 public:
     ServerConfig();
+    
     //getters 
     long getListen() const;
     std::vector<std::string> &getServerNames();
@@ -28,6 +29,7 @@ public:
     bool getAutoindex() const;
     std::vector<LocationConfig> &getLocations();
     const std::vector<LocationConfig> &getLocations() const;
+    std::string getCustomErrorPage(int statusCode) const;
 
     // setters
     void setListen(long value);

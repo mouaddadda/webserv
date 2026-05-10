@@ -73,6 +73,7 @@ void ServerManager::handleBody(Client &client)
   Router router;
   router.resolveRoute(request, serverCfg, client);
   request.setRouteStatusCode(router.getStatusCode());
+  std::cout << "                                                           physical path: " << router.getPhysicalPath() << std::endl;
   request.setRoutedPath(router.getPhysicalPath());
 
   std::string method = request.getMethod();
@@ -87,7 +88,7 @@ void ServerManager::handleBody(Client &client)
 
 void ServerManager::prepareResponse(Client &client)
 {
-  ResponseBuilder::generateResponse(client);
+  ResponseBuilder::generateResponse(client, listeningSockets[client.getServerListenFd()]);
 
   struct epoll_event event;
   event.events = EPOLLOUT;
