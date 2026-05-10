@@ -300,11 +300,6 @@ void Router::resolveCustomErrorPage(const ServerConfig &server, int code)
     setPhysicalPath(customPage);
 }
 
-void Router::setexecutablePath(const std::string &path)
-{
-    this->executablePath = path;
-}
-
 
 void Router::setPhysicalPath(const std::string &path)
 {

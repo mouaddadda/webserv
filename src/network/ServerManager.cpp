@@ -73,7 +73,6 @@ void ServerManager::handleBody(Client &client)
   Router router;
   router.resolveRoute(request, serverCfg, client);
   request.setRouteStatusCode(router.getStatusCode());
-  std::cout << "                                                           physical path: " << router.getPhysicalPath() << std::endl;
   request.setRoutedPath(router.getPhysicalPath());
 
   std::string method = request.getMethod();
@@ -88,7 +87,7 @@ void ServerManager::handleBody(Client &client)
 
 void ServerManager::prepareResponse(Client &client)
 {
-  ResponseBuilder::generateResponse(client, listeningSockets[client.getServerListenFd()]);
+  ResponseBuilder::generateResponse(client);
 
   struct epoll_event event;
   event.events = EPOLLOUT;
@@ -181,28 +180,69 @@ void ServerManager::sendResponse(int fd)
   Client &client = clients[fd];
   HttpResponse &response = client.getResponse();
 
-  const std::vector<char> &buffer = response.getResponseBuffer();
-  size_t bytesSentSoFar = response.getBytesSent();
-  size_t bytesLeft = response.getTotalBytesToSend() - bytesSentSoFar;
-
-  int sent = send(fd, buffer.data() + bytesSentSoFar, bytesLeft, 0);
-
-  if (sent > 0)
+  if (response.getResponseBuffer().empty() && response.isFileStreamOpen())
   {
-    response.addBytesSent(sent);
-    client.updateLastActiveTime();
+    char tempBuffer[SEND_BUFFER_SIZE];
+
+    std::ifstream &stream = response.getFileStream();
+
+    stream.read(tempBuffer, sizeof(tempBuffer));
+
+    std::streamsize bytesRead = stream.gcount();
+
+    if (bytesRead > 0)
+    {
+      response.appendToBuffer(tempBuffer, static_cast<size_t>(bytesRead));
+    }
+
+    if (stream.eof() || bytesRead == 0)
+    {
+      response.closeFileStream();
+    }
   }
-  else
+
+  const std::vector<char> &buffer = response.getResponseBuffer();
+
+  if (!buffer.empty())
   {
-    std::cerr << "Client on FD " << fd << " disconnected or error during send.\n";
-    closeClientConnection(fd);
-    return;
+    int sent = send(fd, buffer.data(), buffer.size(), 0);
+
+    if (sent > 0)
+    {
+      response.eraseFromBuffer(sent);
+      response.addBytesSent(sent);
+      client.updateLastActiveTime();
+    }
+    else
+    {
+      std::cerr << "Client on FD " << fd << " disconnected or error during send.\n";
+      closeClientConnection(fd);
+      return;
+    }
   }
 
   if (response.isComplete())
   {
     std::cout << "Successfully finished sending response to FD " << fd << "\n";
-    resetClient(client);
+
+    bool keepAlive = true;
+    std::map<std::string, std::string> headers = client.getRequest().getHeaders();
+
+    if (client.getRequest().getVersion() == "HTTP/1.0")
+      keepAlive = false;
+
+    if (headers.count("Connection"))
+    {
+      if (headers["Connection"] == "close")
+        keepAlive = false;
+      else if (headers["Connection"] == "keep-alive")
+        keepAlive = true;
+    }
+
+    if (keepAlive)
+      resetClient(client);
+    else
+      closeClientConnection(fd);
   }
 }
 
