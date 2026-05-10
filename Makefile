@@ -14,7 +14,7 @@ UTILS_DIR        = $(SRC_DIR)/utils
 SRCS = $(SRC_DIR)/main.cpp $(HTTP_DIR)/HttpRequest.cpp $(HTTP_DIR)/HttpParser.cpp $(UTILS_DIR)/StringUtils.cpp \
         $(CONFIG_DIR)/Location_utils.cpp  $(CONFIG_DIR)/LocationConfig.cpp $(CONFIG_DIR)/Server_utils.cpp $(CONFIG_DIR)/ServerConfig.cpp \
         $(NETWORK_DIR)/Socket.cpp $(NETWORK_DIR)/ServerManager.cpp $(NETWORK_DIR)/Client.cpp  $(HTTP_DIR)/Router.cpp $(HTTP_DIR)/BodyTracker.cpp      \
-				$(HTTP_DIR)/FileUploader.cpp $(HTTP_DIR)/HttpResponse.cpp  $(HTTP_DIR)/ResponseBuilder.cpp
+				$(HTTP_DIR)/FileUploader.cpp $(HTTP_DIR)/HttpResponse.cpp  $(HTTP_DIR)/ResponseBuilder.cpp $(CGI_DIR)/CgiHandler.cpp
 
 OBJS = $(SRCS:.cpp=.o)
 

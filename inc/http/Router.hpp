@@ -27,7 +27,6 @@ private:
     bool isMethodAllowed(const std::string &method, const LocationConfig &loc);
     bool isDirectory(const std::string &path) const;
     bool fileExists(const std::string &path) const;
-    void resolveCustomErrorPage(const ServerConfig &server, int code);
     std::vector<LocationConfig>::const_iterator findLongestMatchLocation(
         const std::string &url_path,
         const std::vector<LocationConfig> &locations);
@@ -45,6 +44,8 @@ public:
     void resolveRoute(const HttpRequest &request, const ServerConfig &server, Client &client);
     bool isCgiRequest(const std::string& path, const LocationConfig& location, Client &client);
 
+    void resolveCustomErrorPage(const ServerConfig &server, int code);
+    
     // Getters for Track B to consume
     const std::string &getPhysicalPath() const;
     const std::string &getrootPath() const;
