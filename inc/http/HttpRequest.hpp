@@ -26,6 +26,7 @@ private:
   std::map<std::string, std::string> headers;
   std::string query;
   int routeStatusCode;
+  std::string routedPath;
   std::string savedFilePath;
 
   std::vector<char> body;
@@ -45,6 +46,7 @@ public:
   int getRouteStatusCode() const;
   const std::string &getSavedFilePath() const;
   BodyTracker &getTracker();
+  const std::string &getRoutedPath() const;
 
   // Setters
   void setState(ParseState state);
@@ -56,4 +58,5 @@ public:
   void setQuery(const std::string &query);
   void setRouteStatusCode(int code);
   void setSavedFilePath(const std::string &path);
+  void setRoutedPath(const std::string &path);
 };

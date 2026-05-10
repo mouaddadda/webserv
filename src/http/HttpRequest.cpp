@@ -56,6 +56,11 @@ BodyTracker &HttpRequest::getTracker()
   return tracker;
 }
 
+const std::string &HttpRequest::getRoutedPath() const
+{
+  return routedPath;
+}
+
 // Setters
 
 void HttpRequest::setMethod(const std::string &method)
@@ -101,4 +106,9 @@ void HttpRequest::setSavedFilePath(const std::string &path)
 void HttpRequest::appendToBody(const std::vector<char> &data)
 {
   body.insert(body.end(), data.begin(), data.end());
+}
+
+void HttpRequest::setRoutedPath(const std::string &path)
+{
+  routedPath = path;
 }

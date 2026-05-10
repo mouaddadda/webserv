@@ -73,6 +73,7 @@ void ServerManager::handleBody(Client &client)
   Router router;
   router.resolveRoute(request, serverCfg, client);
   request.setRouteStatusCode(router.getStatusCode());
+  request.setRoutedPath(router.getPhysicalPath());
 
   std::string method = request.getMethod();
   if (request.getRouteStatusCode() < 400 && method == "POST")
@@ -86,26 +87,17 @@ void ServerManager::handleBody(Client &client)
 
 void ServerManager::prepareResponse(Client &client)
 {
-  HttpRequest &request = client.getRequest();
+  ResponseBuilder::generateResponse(client);
 
-  if (request.getState() == ERROR_STATE)
+  struct epoll_event event;
+  event.events = EPOLLOUT;
+  event.data.fd = client.getFd();
+
+  if (epoll_ctl(epollFd, EPOLL_CTL_MOD, client.getFd(), &event) == -1)
   {
-    // here we  get  back the nessesary  error  page
-    std::cout << "Building Error Response for FD " << client.getFd() << "\n";
+    std::cerr << "Failed to switch FD " << client.getFd() << " to EPOLLOUT\n";
+    closeClientConnection(client.getFd());
   }
-  else if (client.getIsCgi())
-  {
-    // her do what  related  to the  cgi
-    std::cout << "Preparing CGI Execution for FD " << client.getFd() << "\n";
-  }
-  else
-  {
-    // TODO: Build a standard static HTTP response (e.g., "HTTP/1.1 200 OK...")
-    // to serve the requested HTML file, image, or directory listing.
-    std::cout << "Building Static File Response for FD " << client.getFd() << "\n";
-  }
-  // TODO: Once the response string is built and saved in the Client object,
-  // you MUST modify the epoll event for this FD to listen for EPOLLOUT instead of EPOLLIN!
 }
 
 void ServerManager::handleClientData(int fd)
@@ -137,8 +129,80 @@ void ServerManager::handleClientData(int fd)
       currentClient.getParser().parse(request);
   }
 
+  // debuf  all request  data  in here with cpp 98
+  std::cout << "--- Request Data Debug ---" << std::endl;
+  std::cout << "Method: " << request.getMethod() << std::endl;
+  std::cout << "Path: " << request.getPath() << std::endl;
+  std::cout << "Query: " << request.getQuery() << std::endl;
+  std::cout << "Version: " << request.getVersion() << std::endl;
+  std::cout << "Routed Path: " << request.getRoutedPath() << std::endl;
+  std::cout << "Target File: " << request.getSavedFilePath() << std::endl;
+
+  const std::vector<char> &body = request.getBody();
+  std::cout << "Body Size: " << body.size() << " bytes" << std::endl;
+
+  if (!body.empty())
+  {
+    std::cout << "Body Content: ";
+    for (std::vector<char>::const_iterator it = body.begin(); it != body.end(); ++it)
+    {
+      std::cout << *it;
+    }
+    std::cout << std::endl;
+  }
+
+  std::cout << "-----------------------" << std::endl;
+
   if (request.getState() == COMPLETE || request.getState() == ERROR_STATE)
     prepareResponse(currentClient);
+}
+
+void ServerManager::resetClient(Client &client)
+{
+  client.getRequest() = HttpRequest();
+  client.getResponse().clear();
+  client.getParser() = HttpParser();
+  client.setIsCgi(false);
+
+  struct epoll_event event;
+  event.events = EPOLLIN;
+  event.data.fd = client.getFd();
+
+  if (epoll_ctl(epollFd, EPOLL_CTL_MOD, client.getFd(), &event) == -1)
+  {
+    std::cerr << "Failed to switch FD " << client.getFd() << " back to EPOLLIN\n";
+    closeClientConnection(client.getFd());
+  }
+}
+
+void ServerManager::sendResponse(int fd)
+{
+  Client &client = clients[fd];
+  HttpResponse &response = client.getResponse();
+
+  const std::vector<char> &buffer = response.getResponseBuffer();
+  size_t bytesSentSoFar = response.getBytesSent();
+  size_t bytesLeft = response.getTotalBytesToSend() - bytesSentSoFar;
+
+  int sent = send(fd, buffer.data() + bytesSentSoFar, bytesLeft, 0);
+
+  if (sent > 0)
+  {
+    response.addBytesSent(sent);
+    client.updateLastActiveTime();
+  }
+  else
+  {
+    std::cerr << "Client on FD " << fd << " disconnected or error during send.\n";
+    closeClientConnection(fd);
+    return;
+  }
+
+  if (response.isComplete())
+  {
+    std::cout << "Successfully finished sending response to FD " << fd << "\n";
+    resetClient(client);
+  }
 }
 
 void ServerManager::acceptNewConnection(int listeningFd)
@@ -212,6 +276,8 @@ void ServerManager::run()
         acceptNewConnection(activeFd);
       else if (events[i].events & EPOLLIN) // here  we  use  the  bit  was  operators to  know  the correct  flag
         handleClientData(activeFd);
+      else if (events[i].events & EPOLLOUT)
+        sendResponse(activeFd);
     }
   }
 };
