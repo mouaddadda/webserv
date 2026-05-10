@@ -1,6 +1,8 @@
 #include "ResponseBuilder.hpp"
+#include "CgiHandler.hpp"
+#include "Router.hpp"
 
-void ResponseBuilder::generateResponse(Client &client)
+void ResponseBuilder::generateResponse(Client &client, ServerConfig &targetConfig)
 {
   HttpRequest &req = client.getRequest();
   HttpResponse &res = client.getResponse();
@@ -8,6 +10,46 @@ void ResponseBuilder::generateResponse(Client &client)
   if (req.getState() == ERROR_STATE || req.getRouteStatusCode() >= 400)
   {
     buildErrorResponse(req.getRouteStatusCode(), res);
+  }
+
+  // if the request is a CGI request,
+  if (client.getIsCgi())
+  {
+    std::cout << "[ServerManager] CGI request detected, physical path set to: " << req.getRoutedPath() << std::endl;
+
+    try
+    {
+      std::cout << "try block: 0 " << std::endl;
+      CgiHandler cgiHandler;
+      cgiHandler.handleCgiRequest(req, client, req.getRoutedPath());
+      std::cout << "try block: lakhr" << std::endl;
+      // send_response(client_fd, response);
+      res.setStatusCode(201);
+      res.setHeader("Content-Type", "text/plain");
+      res.setBody(cgiHandler.getOutput());
+      res.buildResponseBuffer();
+      return;
+    }
+    catch (const CGIException &e)
+    {
+      // Simple error handling
+      std::cout << "CGI Error: " << e.what() << std::endl;
+
+      if (e.getCode() == CGI_TIMEOUT)
+      {
+        targetConfig.getCustomErrorPage(504);
+      }
+      else if (e.getCode() == CGI_EXEC_FAILURE)
+      {
+        targetConfig.getCustomErrorPage(502);
+      }
+      else
+      {
+        targetConfig.getCustomErrorPage(500);
+      }
+    }
+
+    return;
   }
 
   if (client.getIsCgi())

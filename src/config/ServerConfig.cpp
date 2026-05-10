@@ -347,3 +347,13 @@ void Server::print_servers() const
     }
     std::cout << "======================================" << std::endl;
 }
+
+std::string ServerConfig::getCustomErrorPage(int statusCode) const
+{
+    std::map<long, std::string>::const_iterator it = error_page.find(statusCode);
+
+    if (it != error_page.end())
+        return it->second;
+
+    return "/www/errors/default_error.html";
+}
