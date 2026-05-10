@@ -4,10 +4,28 @@ HttpResponse::HttpResponse() : statusCode(200), statusMessage("OK"), bytesSent(0
 {
 }
 
-HttpResponse::~HttpResponse()
+HttpResponse::HttpResponse(const HttpResponse &other) : statusCode(other.statusCode), statusMessage(other.statusMessage), headers(other.headers), responseBuffer(other.responseBuffer), bytesSent(other.bytesSent), totalBytesToSend(other.totalBytesToSend), isReady(other.isReady) {}
+
+HttpResponse &HttpResponse::operator=(const HttpResponse &other)
 {
+  if (this != &other)
+  {
+    statusCode = other.statusCode;
+    statusMessage = other.statusMessage;
+    headers = other.headers;
+    responseBuffer = other.responseBuffer;
+    bytesSent = other.bytesSent;
+    totalBytesToSend = other.totalBytesToSend;
+    isReady = other.isReady;
+  }
+  return *this;
 }
 
+HttpResponse::~HttpResponse()
+{
+  if (fileStream.is_open())
+    fileStream.close();
+}
 void HttpResponse::clear()
 {
   statusCode = 200;
@@ -17,6 +35,9 @@ void HttpResponse::clear()
   bytesSent = 0;
   totalBytesToSend = 0;
   isReady = false;
+
+  if (fileStream.is_open())
+    fileStream.close();
 }
 
 std::string HttpResponse::getDefaultStatusMessage(int code) const
@@ -63,27 +84,20 @@ void HttpResponse::setHeader(const std::string &key, const std::string &value)
   headers[key] = value;
 }
 
-// Set a text-based body (like HTML or JSON)
 void HttpResponse::setBody(const std::string &bodyStr)
 {
   std::vector<char> data(bodyStr.begin(), bodyStr.end());
   setBody(data);
 }
 
-// Set a raw binary body (like an image)
 void HttpResponse::setBody(const std::vector<char> &bodyData)
 {
   responseBuffer.clear();
-
-  // We don't put the body directly into the buffer yet,
-  // because we need to build the headers first!
-  // Instead, we reserve space for it and calculate the length.
 
   std::ostringstream lengthStr;
   lengthStr << bodyData.size();
   setHeader("Content-Length", lengthStr.str());
 
-  // Temporarily store body in the buffer (we will prepend headers in buildResponseBuffer)
   responseBuffer = bodyData;
 }
 
@@ -124,7 +138,42 @@ const std::vector<char> &HttpResponse::getResponseBuffer() const
 
 bool HttpResponse::isComplete() const
 {
-  return (isReady && bytesSent >= totalBytesToSend);
+  return (isReady && responseBuffer.empty() && !isFileStreamOpen());
+}
+
+bool HttpResponse::openFileStream(const std::string &path)
+{
+  if (fileStream.is_open())
+    fileStream.close();
+  fileStream.open(path.c_str(), std::ios::binary);
+  return fileStream.is_open();
+}
+
+void HttpResponse::closeFileStream()
+{
+  if (fileStream.is_open())
+    fileStream.close();
+}
+
+std::ifstream &HttpResponse::getFileStream()
+{
+  return fileStream;
+}
+
+bool HttpResponse::isFileStreamOpen() const
+{
+  return fileStream.is_open();
+}
+
+void HttpResponse::appendToBuffer(const char *data, size_t length)
+{
+  responseBuffer.insert(responseBuffer.end(), data, data + length);
+}
+
+void HttpResponse::eraseFromBuffer(size_t length)
+{
+  if (length <= responseBuffer.size())
+    responseBuffer.erase(responseBuffer.begin(), responseBuffer.begin() + length);
 }
 
 void HttpResponse::buildResponseBuffer()
@@ -134,9 +183,7 @@ void HttpResponse::buildResponseBuffer()
   headerStream << "HTTP/1.1 " << statusCode << " " << statusMessage << "\r\n";
 
   for (std::map<std::string, std::string>::const_iterator it = headers.begin(); it != headers.end(); ++it)
-  {
     headerStream << it->first << ": " << it->second << "\r\n";
-  }
 
   headerStream << "\r\n";
 

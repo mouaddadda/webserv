@@ -5,6 +5,8 @@
 #include <vector>
 #include <sstream>
 #include <iostream>
+#include <unistd.h>
+#include <fstream>
 
 class HttpResponse
 {
@@ -13,6 +15,7 @@ private:
   std::string statusMessage;
   std::map<std::string, std::string> headers;
   std::vector<char> responseBuffer;
+  std::ifstream fileStream;
 
   size_t bytesSent;
   size_t totalBytesToSend;
@@ -23,6 +26,8 @@ private:
 public:
   HttpResponse();
   ~HttpResponse();
+  HttpResponse(const HttpResponse &other);
+  HttpResponse &operator=(const HttpResponse &other);
 
   void clear();
 
@@ -33,6 +38,8 @@ public:
   size_t getTotalBytesToSend() const;
   const std::vector<char> &getResponseBuffer() const;
   bool isComplete() const;
+  bool openFileStream(const std::string &path);
+  std::ifstream &getFileStream();
 
   // Setters
   void setStatusCode(int code);
@@ -42,5 +49,9 @@ public:
   void setIsReady(bool ready);
   void addBytesSent(size_t bytes);
 
+  bool isFileStreamOpen() const;
+  void closeFileStream();
   void buildResponseBuffer();
+  void appendToBuffer(const char *data, size_t length);
+  void eraseFromBuffer(size_t length);
 };
