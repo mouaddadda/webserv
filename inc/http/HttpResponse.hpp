@@ -21,8 +21,6 @@ private:
   size_t totalBytesToSend;
   bool isReady;
 
-  std::string getDefaultStatusMessage(int code) const;
-
 public:
   HttpResponse();
   ~HttpResponse();
@@ -49,6 +47,7 @@ public:
   void setIsReady(bool ready);
   void addBytesSent(size_t bytes);
 
+  std::string getDefaultStatusMessage(int code) const;
   bool isFileStreamOpen() const;
   void closeFileStream();
   void buildResponseBuffer();

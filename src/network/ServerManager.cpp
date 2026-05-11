@@ -78,6 +78,16 @@ void ServerManager::handleBody(Client &client)
 
   std::string method = request.getMethod();
 
+  long maxBodySize = serverCfg.getClientMaxBodySize();
+  request.setMaxBodySize(maxBodySize);
+
+  if (maxBodySize > 0 && request.getTracker().getContentLength() > static_cast<size_t>(maxBodySize))
+  {
+    request.setState(ERROR_STATE);
+    request.setHeader("Connection", "close");
+    return request.setRouteStatusCode(413);
+  }
+
   if (request.getRouteStatusCode() >= 300 && request.getRouteStatusCode() < 400)
     return request.setState(COMPLETE);
 
@@ -92,7 +102,7 @@ void ServerManager::handleBody(Client &client)
 
 void ServerManager::prepareResponse(Client &client)
 {
-  ResponseBuilder::generateResponse(client);
+  ResponseBuilder::generateResponse(client, listeningSockets[client.getServerListenFd()]);
 
   struct epoll_event event;
   event.events = EPOLLOUT;

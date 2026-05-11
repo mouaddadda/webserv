@@ -1,6 +1,6 @@
 #include "HttpRequest.hpp"
 
-HttpRequest::HttpRequest() : state(REQUEST_LINE), routeStatusCode(0)
+HttpRequest::HttpRequest() : state(REQUEST_LINE), routeStatusCode(0), maxBodySize(0)
 {
 }
 
@@ -66,6 +66,11 @@ const std::string &HttpRequest::getRedirectUrl() const
   return redirectUrl;
 }
 
+long HttpRequest::getMaxBodySize() const
+{
+  return maxBodySize;
+}
+
 // Setters
 
 void HttpRequest::setMethod(const std::string &method)
@@ -121,4 +126,9 @@ void HttpRequest::setRoutedPath(const std::string &path)
 void HttpRequest::setRedirectUrl(const std::string &url)
 {
   redirectUrl = url;
+}
+
+void HttpRequest::setMaxBodySize(long size)
+{
+  maxBodySize = size;
 }

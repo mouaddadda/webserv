@@ -48,6 +48,19 @@ void FileUploader::closeFile()
   isUploading = false;
 }
 
+void FileUploader::deleteFile()
+{
+  if (file.is_open())
+    file.close();
+  isUploading = false;
+
+  if (!currentFilePath.empty())
+  {
+    std::remove(currentFilePath.c_str());
+    currentFilePath.clear();
+  }
+}
+
 bool FileUploader::getIsUploading() const
 {
   return isUploading;

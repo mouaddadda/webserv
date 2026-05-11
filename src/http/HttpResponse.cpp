@@ -26,6 +26,7 @@ HttpResponse::~HttpResponse()
   if (fileStream.is_open())
     fileStream.close();
 }
+
 void HttpResponse::clear()
 {
   statusCode = 200;
@@ -68,6 +69,8 @@ std::string HttpResponse::getDefaultStatusMessage(int code) const
     return "Not Implemented";
   case 504:
     return "Gateway Timeout";
+  case 505:
+    return "HTTP Version Not Supported";
   default:
     return "Unknown Status";
   }
