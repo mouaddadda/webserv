@@ -74,8 +74,13 @@ void ServerManager::handleBody(Client &client)
   router.resolveRoute(request, serverCfg, client);
   request.setRouteStatusCode(router.getStatusCode());
   request.setRoutedPath(router.getPhysicalPath());
+  request.setRedirectUrl(router.getRedirectUrl());
 
   std::string method = request.getMethod();
+
+  if (request.getRouteStatusCode() >= 300 && request.getRouteStatusCode() < 400)
+    return request.setState(COMPLETE);
+
   if (request.getRouteStatusCode() < 400 && method == "POST")
     client.getParser().prepareBodyDestination(request, router.getrootPath());
 
