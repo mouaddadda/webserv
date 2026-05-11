@@ -5,6 +5,16 @@ void ResponseBuilder::generateResponse(Client &client)
   HttpRequest &req = client.getRequest();
   HttpResponse &res = client.getResponse();
 
+  if (req.getRouteStatusCode() >= 300 && req.getRouteStatusCode() < 400)
+  {
+    res.setStatusCode(req.getRouteStatusCode());
+    res.setHeader("Location", req.getRedirectUrl());
+    res.setHeader("Content-Length", "0");
+
+    res.buildResponseBuffer();
+    return;
+  }
+
   if (req.getState() == ERROR_STATE || req.getRouteStatusCode() >= 400)
   {
     buildErrorResponse(req.getRouteStatusCode(), res);

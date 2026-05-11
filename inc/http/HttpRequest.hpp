@@ -28,6 +28,7 @@ private:
   int routeStatusCode;
   std::string routedPath;
   std::string savedFilePath;
+  std::string redirectUrl;
 
   std::vector<char> body;
   BodyTracker tracker;
@@ -47,6 +48,7 @@ public:
   const std::string &getSavedFilePath() const;
   BodyTracker &getTracker();
   const std::string &getRoutedPath() const;
+  const std::string &getRedirectUrl() const;
 
   // Setters
   void setState(ParseState state);
@@ -59,4 +61,5 @@ public:
   void setRouteStatusCode(int code);
   void setSavedFilePath(const std::string &path);
   void setRoutedPath(const std::string &path);
+  void setRedirectUrl(const std::string &url);
 };

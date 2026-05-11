@@ -61,6 +61,11 @@ const std::string &HttpRequest::getRoutedPath() const
   return routedPath;
 }
 
+const std::string &HttpRequest::getRedirectUrl() const
+{
+  return redirectUrl;
+}
+
 // Setters
 
 void HttpRequest::setMethod(const std::string &method)
@@ -111,4 +116,9 @@ void HttpRequest::appendToBody(const std::vector<char> &data)
 void HttpRequest::setRoutedPath(const std::string &path)
 {
   routedPath = path;
+}
+
+void HttpRequest::setRedirectUrl(const std::string &url)
+{
+  redirectUrl = url;
 }
