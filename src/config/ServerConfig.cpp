@@ -28,10 +28,17 @@ std::string trimComment(const std::string &line)
 
 void parse_port(std::string valueStr, ServerConfig &SrvConfig)
 {
-    long port = converToInt(valueStr);
-    if (port < 0 || port > 65535)
-        throw std::invalid_argument("Error: Port is not Valid!");
-    SrvConfig.setListen(port);
+    std::stringstream ss(valueStr);
+    std::string port_string;
+
+    while (ss >> port_string)
+    {
+        long port = converToInt(port_string);
+        if (port < 0 || port > 65535)
+            throw std::invalid_argument("Error: Port is not Valid!");
+        SrvConfig.setListen(port);
+    }
+
 }
 
 void parse_server_name(std::string valueStr, ServerConfig &SrvConfig)
@@ -290,7 +297,15 @@ void Server::print_servers() const
     {
         const ServerConfig &cfg = getServers()[i];
         std::cout << "-- server[" << i << "] --" << std::endl;
-        std::cout << "listen: " << cfg.getListen() << std::endl;
+        std::cout << "listen: " ;
+        std::vector<long> portname = cfg.getListen();
+        for (size_t i = 0; i < portname.size(); i++)
+        {
+            std::cout << portname[i] << " ";
+        }
+        std::cout << std::endl;
+
+
         std::cout << "root: " << cfg.getRoot() << std::endl;
         std::cout << "index: " << cfg.getIndex() << std::endl;
         std::cout << "client_max_body_size: " << cfg.getClientMaxBodySize() << std::endl;

@@ -59,22 +59,17 @@ std::vector<LocationConfig>::const_iterator Router::findLongestMatchLocation(
 void Router::resolvePathType(const std::string &full_path, const std::string &effective_index,
                              const LocationConfig &location, const ServerConfig &server, Client &client)
 {
-    if (client.getIsCgi())
+    if (!location.getCgiPass().empty())
     {
+        std::cout << "[Router] no CGI pass configured for this location" << std::endl;
         if (isCgiRequest(full_path, location, client))
-        {
-            std::cout << " 00000000 physical            path       :  " << full_path << std::endl;
-            std::cout << "[Router] CGI request detected -> set physicalPath to CGI script: " << std::endl;
-            std::cout << " 00000000 CgiHandler to execute the script      :  " << client.getCgiPath() << std::endl;
-          
             return;
-        }
-        else
-        {
+        else {
             resolveCustomErrorPage(server, 403); // 403 Forbidden, Extension not found in CGI map
             return;
         }
     }
+
     if (fileExists(full_path))
     {
         std::cout << "[Router] path is a regular file" << std::endl;
@@ -144,7 +139,11 @@ static std::string extract_ext(std::string cgiFile)
 bool Router::isCgiRequest(const std::string &path, const LocationConfig &location, Client &client)
 {
     std::string ext = extract_ext(path);
+
     const std::map<std::string, std::string> &cgi_pass = location.getCgiPass();
+    if (cgi_pass.empty())
+        return false;
+
     std::map<std::string, std::string>::const_iterator it = cgi_pass.find(ext);
 
     if (it != cgi_pass.end())
@@ -191,7 +190,10 @@ void Router::resolveRoute(const HttpRequest &request, const ServerConfig &server
 
     std::string longest_match = win_location->getLocationType();
     std::cout << "[Router] selected location: " << longest_match << std::endl;
-    if (longest_match == "/redirect" && isMethodAllowed(request.getMethod(), *win_location))
+
+
+    // this is best place to check if it's a redirect or cgi request, because if we wait until resolvePathType, we might have already changed the physicalPath to something else and lost the original path info needed for CGI or redirect logic
+    if (!win_location->getReturns().empty()) // if there is a return directive, we assume it's a redirect for now (since we don't have other types of returns yet)
     {
         this->statusCode = win_location->getReturns().begin()->first; // assuming only one return directive for redirect
         this->redirectUrl = win_location->getReturns().begin()->second;
@@ -199,11 +201,11 @@ void Router::resolveRoute(const HttpRequest &request, const ServerConfig &server
         return;
     }
 
-    if (longest_match == "/cgi")
-    {
-        client.setIsCgi(true);
-        std::cout << "[Router] CGI location matched, will check CGI pass later" << std::endl;
-    }
+    // if (longest_match == "/cgi")
+    // {
+    //     client.setIsCgi(true);
+    //     std::cout << "[Router] CGI location matched, will check CGI pass later" << std::endl;
+    // }
 
     std::string relative = url_path.substr(longest_match.length());
     std::string full_path;

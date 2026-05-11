@@ -9,14 +9,14 @@ ServerConfig::ServerConfig() : listen(0),
     server_name.push_back("localhost");
 }
 
-long ServerConfig::getListen() const
+std::vector<long> ServerConfig::getListen() const
 {
     return listen;
 }
 
 void ServerConfig::setListen(long value)
 {
-    listen = value;
+    listen.push_back(value);
 }
 std::vector<std::string> &ServerConfig::getServerNames()
 {

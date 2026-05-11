@@ -11,24 +11,27 @@ ServerManager::ServerManager(const std::vector<ServerConfig> &configs)
 
   for (size_t i = 0; configs.size() > i; i++) // loop  for  every server  config  and  create  a  listening socket for it
   {
-    int port = static_cast<int>(configs[i].getListen());
 
-    std::string host = configs[i].getServerNames()[0];
+    std::vector<long> listenPorts = configs[i].getListen();
 
-    int listenFd = Socket::setupListeningSocket(port, host);
 
-    listeningSockets[listenFd] = configs[i]; // store  the  listning  sockets  so we can handel it  differntly then the client sockets
-
-    struct epoll_event event;
-    event.events = EPOLLIN;
-    event.data.fd = listenFd;
-    if (epoll_ctl(epollFd, EPOLL_CTL_ADD, listenFd, &event) == -1)
+    for (size_t j = 0; j < listenPorts.size(); j++)
     {
-      close(listenFd);
-      throw std::runtime_error("Fatal: Failed to add listening socket to epoll");
-    }
+      int port = static_cast<int>(listenPorts[j]);
+      std::string host = configs[i].getServerNames()[0];
+      int listenFd = Socket::setupListeningSocket(port, host);
+      listeningSockets[listenFd] = configs[i]; // store  the  listning  sockets  so we can handel it  differntly then the client sockets
+      struct epoll_event event;
+      event.events = EPOLLIN;
+      event.data.fd = listenFd;
+      if (epoll_ctl(epollFd, EPOLL_CTL_ADD, listenFd, &event) == -1)
+      {
+        close(listenFd);
+        throw std::runtime_error("Fatal: Failed to add listening socket to epoll");
+      }
 
-    std::cout << "Listening on http://" << host << ":" << port << " (FD: " << listenFd << ")" << std::endl;
+      std::cout << "Listening on http://" << host << ":" << port << " (FD: " << listenFd << ")" << std::endl;
+    }
   }
 }
 

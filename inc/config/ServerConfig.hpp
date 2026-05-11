@@ -5,7 +5,7 @@
 
 class ServerConfig {
 private:
-    long listen;
+    std::vector<long>  listen;
     std::vector<std::string> server_name;
     std::string root;
     std::string index;
@@ -18,7 +18,7 @@ public:
     ServerConfig();
     
     //getters 
-    long getListen() const;
+    std::vector<long> getListen() const;
     std::vector<std::string> &getServerNames();
     const std::vector<std::string> &getServerNames() const;
     const std::string &getRoot() const;
@@ -40,7 +40,6 @@ public:
     void setErrorPage(long statusCode, const std::string &path);
     void setAutoindex(bool value);
     void addLocation(const LocationConfig &location);
-
 };
 
 class Server {
