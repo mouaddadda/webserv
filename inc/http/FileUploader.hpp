@@ -22,6 +22,7 @@ public:
   bool openFile(const std::string &path);
   void writeData(const char *data, size_t length);
   void closeFile();
+  void deleteFile();
 
   static std::string extractExtension(const std::string &contentType);
   static std::string buildUniquePath(const std::string &dir, std::string fileName, const std::string &fileExtension);

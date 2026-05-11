@@ -25,7 +25,21 @@ void HttpParser::parse(HttpRequest &request)
   if (request.getState() == HEADERS)
     parseHeaders(request);
   if (request.getState() == BODY)
+  {
+
+    long limit = request.getMaxBodySize();
+    if (limit > 0 && (request.getTracker().getBytesReceived() + buffer.size()) > static_cast<size_t>(limit))
+    {
+      uploader.deleteFile();
+      buffer.clear();
+      request.setRouteStatusCode(413);
+      request.setHeader("Connection", "close");
+      request.setState(ERROR_STATE);
+      return;
+    }
+
     parseBody(request);
+  }
 }
 
 void HttpParser::parseRequestLine(HttpRequest &request)
@@ -38,7 +52,18 @@ void HttpParser::parseRequestLine(HttpRequest &request)
   std::vector<std::string> parts = stringSplit(requestLine, " ");
 
   if (parts.size() != 3)
-    return request.setState(ERROR_STATE);
+  {
+    request.setRouteStatusCode(400);
+    request.setState(ERROR_STATE);
+    return;
+  }
+
+  if (parts[2] != "HTTP/1.1")
+  {
+    request.setRouteStatusCode(505);
+    request.setState(ERROR_STATE);
+    return;
+  }
 
   request.setMethod(parts[0]);
   request.setVersion(parts[2]);
@@ -66,8 +91,12 @@ void HttpParser::handleHeaderEnd(HttpRequest &request)
   std::map<std::string, std::string> headers = request.getHeaders();
   BodyTracker &tracker = request.getTracker();
 
-  if (request.getVersion() == "HTTP/1.1" && headers.find("Host") == headers.end())
-    return request.setState(ERROR_STATE);
+  if (request.getHeaders().find("Host") == request.getHeaders().end())
+  {
+    request.setRouteStatusCode(400);
+    request.setState(ERROR_STATE);
+    return;
+  }
 
   std::map<std::string, std::string>::iterator it = headers.find("Content-Type");
   if (it != headers.end() && it->second.find("multipart/form-data") != std::string::npos)
@@ -191,6 +220,7 @@ bool HttpParser::processChunkSize(HttpRequest &request)
 
   if (*endptr != '\0' && *endptr != '\r' && *endptr != ' ')
   {
+    request.setRouteStatusCode(400);
     request.setState(ERROR_STATE);
     return false;
   }

@@ -1,6 +1,6 @@
 #include "ResponseBuilder.hpp"
 
-void ResponseBuilder::generateResponse(Client &client)
+void ResponseBuilder::generateResponse(Client &client, const ServerConfig &serverCfg)
 {
   HttpRequest &req = client.getRequest();
   HttpResponse &res = client.getResponse();
@@ -11,14 +11,11 @@ void ResponseBuilder::generateResponse(Client &client)
     res.setHeader("Location", req.getRedirectUrl());
     res.setHeader("Content-Length", "0");
 
-    res.buildResponseBuffer();
-    return;
+    return res.buildResponseBuffer();
   }
 
   if (req.getState() == ERROR_STATE || req.getRouteStatusCode() >= 400)
-  {
-    buildErrorResponse(req.getRouteStatusCode(), res);
-  }
+    return buildErrorResponse(req.getRouteStatusCode(), res, serverCfg);
 
   if (client.getIsCgi())
   {
@@ -30,41 +27,29 @@ void ResponseBuilder::generateResponse(Client &client)
     res.setStatusCode(201);
     res.setHeader("Content-Type", "text/plain");
     res.setBody("Upload successful.");
-    res.buildResponseBuffer();
-    return;
+    return res.buildResponseBuffer();
   }
 
   if (req.getMethod() == "DELETE")
-  {
-    buildDeleteResponse(req.getRoutedPath(), res);
-    return;
-  }
+    return buildDeleteResponse(req.getRoutedPath(), res, serverCfg);
 
   // DEFAULT HANDEL  GET
-
   std::string path = req.getRoutedPath();
 
   if (!path.empty() && path[path.length() - 1] == '/') // we check  if  its  autoindex
-    buildAutoIndexResponse(path, req.getPath(), res);
+    return buildAutoIndexResponse(path, req.getPath(), res);
   else
-    buildStaticFileResponse(path, res);
+    return buildStaticFileResponse(path, res, serverCfg);
 }
 
-void ResponseBuilder::buildStaticFileResponse(const std::string &path, HttpResponse &response)
+void ResponseBuilder::buildStaticFileResponse(const std::string &path, HttpResponse &response, const ServerConfig &serverCfg)
 {
-
   struct stat stat_buf;
   if (stat(path.c_str(), &stat_buf) == -1)
-  {
-    buildErrorResponse(404, response); // File doesn't exist or not found
-    return;
-  }
+    return buildErrorResponse(404, response, serverCfg); // File doesn't exist or not found
 
   if (!response.openFileStream(path))
-  {
-    buildErrorResponse(403, response); // File exists, but permission denied!
-    return;
-  }
+    return buildErrorResponse(403, response, serverCfg); // File exists, but permission denied!
 
   response.setStatusCode(200);
   response.setHeader("Content-Type", getMimeType(path));
@@ -76,7 +61,7 @@ void ResponseBuilder::buildStaticFileResponse(const std::string &path, HttpRespo
   response.buildResponseBuffer();
 }
 
-void ResponseBuilder::buildDeleteResponse(const std::string &path, HttpResponse &response)
+void ResponseBuilder::buildDeleteResponse(const std::string &path, HttpResponse &response, const ServerConfig &serverCfg)
 {
   if (std::remove(path.c_str()) == 0)
   {
@@ -84,20 +69,37 @@ void ResponseBuilder::buildDeleteResponse(const std::string &path, HttpResponse 
     response.buildResponseBuffer();
   }
   else
-  {
-    buildErrorResponse(403, response); // 403 Forbidden (Can't delete)
-  }
+    return buildErrorResponse(403, response, serverCfg); // 403 Forbidden (Can't delete)
 }
 
-void ResponseBuilder::buildErrorResponse(int statusCode, HttpResponse &response)
+void ResponseBuilder::buildErrorResponse(int statusCode, HttpResponse &response, const ServerConfig &serverCfg)
 {
   response.setStatusCode(statusCode);
-  response.setHeader("Content-Type", "text/plain");
-  std::ostringstream html;
 
-  html << "<html><body><center><h1>" << statusCode << " Error</h1></center></body></html>";
+  const std::map<long, std::string> &errorPages = serverCfg.getErrorPages();
+  std::map<long, std::string>::const_iterator it = errorPages.find(statusCode);
 
-  response.setBody(html.str());
+  if (it != errorPages.end())
+  {
+    std::string customPagePath = it->second;
+    struct stat stat_buf;
+
+    if (stat(customPagePath.c_str(), &stat_buf) == 0 && S_ISREG(stat_buf.st_mode))
+    {
+      if (response.openFileStream(customPagePath))
+      {
+        response.setHeader("Content-Type", getMimeType(customPagePath));
+
+        std::ostringstream lengthStr;
+        lengthStr << stat_buf.st_size;
+        response.setHeader("Content-Length", lengthStr.str());
+        return response.buildResponseBuffer();
+      }
+    }
+  }
+  response.setHeader("Content-Type", "text/html");
+  std::string htmlBody = ErrorPageGenerator::generateDefaultPage(statusCode, response.getDefaultStatusMessage(statusCode));
+  response.setBody(htmlBody);
   response.buildResponseBuffer();
 }
 
