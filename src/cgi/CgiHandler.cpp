@@ -6,18 +6,7 @@ CgiHandler::CgiHandler()
 
 CgiHandler::~CgiHandler()
 {
-    if (_argv)
-    {
-        for (int i = 0; _argv[i] != NULL; ++i)
-            delete[] _argv[i];
-        delete[] _argv;
-    }
-    if (_envp)
-    {
-        for (int i = 0; _envp[i] != NULL; ++i)
-            delete[] _envp[i];
-        delete[] _envp;
-    }
+    _freeArrays();
 }
 
 void CgiHandler::handleCgiRequest(const HttpRequest &request, Client &client, const std::string &physical_path)
@@ -167,8 +156,27 @@ pid_t CgiHandler::getPid() const
     return _child_pid;
 }
 
+// In a non-blocking server, a client might disconnect while the Python script is still running.
+//  If that happens, you need a way to aggressively shut down the CGI. 
+//  clear() should close the remaining pipes and optionally send a kill(_child_pid, SIGKILL) to ensure the orphaned script stops running.
 void CgiHandler::clear()
 {
+}
+
+void    CgiHandler::_freeArrays()
+{
+    if (_argv)
+    {
+        for (int i = 0; _argv[i] != NULL; ++i)
+            delete[] _argv[i];
+        delete[] _argv;
+    }
+    if (_envp)
+    {
+        for (int i = 0; _envp[i] != NULL; ++i)
+            delete[] _envp[i];
+        delete[] _envp;
+    }
 }
 
 std::vector<char> CgiHandler::getOutput() const
