@@ -37,17 +37,6 @@ ServerManager::ServerManager(const std::vector<ServerConfig> &configs)
 
 ServerManager::~ServerManager()
 {
-  for (std::map<int, Client>::iterator it = clients.begin(); it != clients.end(); ++it)
-    close(it->first);
-
-  for (std::map<int, ServerConfig>::iterator it = listeningSockets.begin(); it != listeningSockets.end(); ++it)
-    close(it->first);
-
-  for (std::map<int, int>::iterator it = cgiToClient.begin(); it != cgiToClient.end(); ++it)
-    close(it->first);
-
-  if (epollFd != -1)
-    close(epollFd);
 }
 
 // cgi handler  is  in  the  handleCgiOutput function
@@ -236,7 +225,9 @@ void parseCgiResponse(Client &client)
     std::cout << "Parsed CGI Headers and Body successfully.\n";
   }
   else
-    client.getResponse().setBody(rawOutput);
+  {
+      client.getResponse().setBody(rawOutput);
+  }
 }
 
 
@@ -301,11 +292,11 @@ void ServerManager::run()
     {
       int activeFd = events[i].data.fd;
 
-      if (events[i].events & (EPOLLERR | EPOLLHUP)) //to  handel  when a  client close  its  connection without  sending  a  request or  when  there is  an error in the connection
-      {
-        closeClientConnection(activeFd);
-        continue;
-      }
+      // if (events[i].events & (EPOLLERR | EPOLLHUP)) //to  handel  when a  client close  its  connection without  sending  a  request or  when  there is  an error in the connection
+      // {
+      //   closeClientConnection(activeFd);
+      //   continue;
+      // }
 
       if (isListeningSocket(activeFd))
         acceptNewConnection(activeFd);

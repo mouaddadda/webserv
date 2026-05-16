@@ -22,6 +22,7 @@ private:
   std::map<int, Client> clients;
 
   std::map<int, int> cgiToClient;
+  
   SessionManager sessionManager; 
 
   void sendResponse(int fd);

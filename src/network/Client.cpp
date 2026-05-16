@@ -113,6 +113,7 @@ bool Client::readRequestData()
   updateLastActiveTime();
 
   std::vector<char> data(buffer, buffer + readedBytes);
+  
   parser.feed(data);
 
   return (true);
