@@ -71,6 +71,19 @@ long HttpRequest::getMaxBodySize() const
   return maxBodySize;
 }
 
+const std::map<std::string, std::string> &HttpRequest::getCookies() const
+{
+  return cookies;
+}
+
+std::string HttpRequest::getCookie(const std::string &key) const
+{
+  std::map<std::string, std::string>::const_iterator it = cookies.find(key);
+  if (it != cookies.end())
+    return it->second;
+  return "";
+}
+
 // Setters
 
 void HttpRequest::setMethod(const std::string &method)
@@ -131,4 +144,24 @@ void HttpRequest::setRedirectUrl(const std::string &url)
 void HttpRequest::setMaxBodySize(long size)
 {
   maxBodySize = size;
+}
+
+void HttpRequest::addCookie(const std::string &key, const std::string &value)
+{
+  cookies[key] = value;
+}
+
+bool HttpRequest::isKeepAlive() const
+{
+  std::map<std::string, std::string>::const_iterator it = headers.find("Connection");
+
+  if (it != headers.end())
+  {
+    if (it->second == "close")
+      return false;
+    if (it->second == "keep-alive")
+      return true;
+  }
+
+  return (version == "HTTP/1.1");
 }

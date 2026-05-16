@@ -1,18 +1,19 @@
 #ifndef ROUTER_HPP
 #define ROUTER_HPP
 
-#include "HttpRequest.hpp"
-#include "ServerConfig.hpp"
-#include "LocationConfig.hpp"
-#include <string>
 #include <sys/stat.h> // Required for stat() to check file existence
 #include <sstream>
 #include <cctype>
 #include <cstdlib>
 #include <sys/stat.h>
 #include <unistd.h>
+
 #include "Client.hpp"
 #include "StringUtils.hpp"
+#include "LocationConfig.hpp"
+#include "HttpRequest.hpp"
+
+class Client;
 
 
 class Router

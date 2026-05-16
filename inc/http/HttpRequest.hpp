@@ -25,6 +25,8 @@ private:
   std::string version;
   std::map<std::string, std::string> headers;
   std::string query;
+  std::map<std::string, std::string> cookies;
+
   int routeStatusCode;
   std::string routedPath;
   std::string savedFilePath;
@@ -51,6 +53,8 @@ public:
   const std::string &getRoutedPath() const;
   const std::string &getRedirectUrl() const;
   long getMaxBodySize() const;
+  const std::map<std::string, std::string> &getCookies() const;
+  std::string getCookie(const std::string &key) const;
 
   // Setters
   void setState(ParseState state);
@@ -65,4 +69,7 @@ public:
   void setRoutedPath(const std::string &path);
   void setRedirectUrl(const std::string &url);
   void setMaxBodySize(long size);
+  void addCookie(const std::string &key, const std::string &value);
+
+  bool isKeepAlive() const;
 };

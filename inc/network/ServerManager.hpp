@@ -1,16 +1,17 @@
 #pragma once
 
-#include <vector>
-#include <map>
 #include <sys/epoll.h>
-#include <iostream>
-#include <unistd.h>
+#include <cstdio>
+
 #include "Socket.hpp"
 #include "Client.hpp"
 #include "ServerConfig.hpp"
 #include "ResponseBuilder.hpp"
-
 #include "CgiHandler.hpp"
+#include "StringUtils.hpp"
+#include "Defaults.hpp"
+
+
 
 class ServerManager
 {
@@ -20,7 +21,8 @@ private:
   std::map<int, ServerConfig> listeningSockets;
   std::map<int, Client> clients;
 
-  std::map<int, int> cgiToClient; // to track the cgi fds
+  std::map<int, int> cgiToClient;
+  SessionManager sessionManager; 
 
   void sendResponse(int fd);
   void resetClient(Client &client);
