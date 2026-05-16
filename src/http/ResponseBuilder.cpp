@@ -1,4 +1,5 @@
 #include "ResponseBuilder.hpp"
+#include "CgiHandler.hpp"
 
 void ResponseBuilder::generateResponse(Client &client, const ServerConfig &serverCfg)
 {
@@ -19,7 +20,49 @@ void ResponseBuilder::generateResponse(Client &client, const ServerConfig &serve
 
   if (client.getIsCgi())
   {
-    // the cgi response  will be handled here
+    CgiHandler cgi;
+    std::string script_path = req.getRoutedPath();
+
+    try
+    {
+      // 1. Start the CGI process (this runs fork, pipe, execve)
+      cgi.handleCgiRequest(req, client, script_path);
+
+      // 2. Save the non-blocking pipe FD and the child PID into your Client
+      client.setCgiReadFd(cgi.getReadFd());
+      client.setCgiPid(cgi.getPid());
+
+      // 3. DO NOT call res.buildResponseBuffer() here!
+      // The response is not ready yet. Epoll will read the data later.
+      return;
+    }
+    catch (const CGIException &e)
+    {
+      std::cout << "CGI Error: " << e.what() << std::endl;
+      if (e.getCode() == CGI_TIMEOUT)
+      {
+        return buildErrorResponse(504, res, serverCfg);
+      }
+      else if (e.getCode() == CGI_INVALID_OUTPUT)
+      {
+        return buildErrorResponse(404, res, serverCfg);
+      }
+      else
+      {
+        // kill(client.getCgiPid(), SIGKILL);
+        // waitpid(client.getCgiPid(), NULL, WNOHANG);
+
+        // // 2. Remove the pipe from epoll and close it
+        // // epoll_ctl(epollFd, EPOLL_CTL_DEL, client.getCgiReadFd(), NULL);
+        // close(client.getCgiReadFd());
+
+        // // 3. Reset the tracking variables so it doesn't trigger again
+        // client.setCgiPid(-1);
+        // client.setCgiReadFd(-1);
+        // client.setIsCgi(false);
+        return buildErrorResponse(500, res, serverCfg);
+      }
+    }
   }
 
   if (req.getMethod() == "POST")

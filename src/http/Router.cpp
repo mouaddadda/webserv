@@ -273,26 +273,9 @@ const std::string &Router::getrootPath() const
     return rootPath;
 }
 
-bool Router::isDirectory(const std::string &path) const
-{
-    struct stat file_info;
-    if (stat(path.c_str(), &file_info) == 0)
-    {
-        if (S_ISDIR(file_info.st_mode))
-            return true;
-    }
-    return false;
-}
-bool Router::fileExists(const std::string &path) const
-{
-    struct stat file_info;
-    if (stat(path.c_str(), &file_info) == 0)
-    {
-        if (S_ISREG(file_info.st_mode))
-            return true;
-    }
-    return false;
-}
+
+
+
 
 void Router::resolveCustomErrorPage(const ServerConfig &server, int code)
 {
