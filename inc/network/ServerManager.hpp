@@ -10,6 +10,8 @@
 #include "ServerConfig.hpp"
 #include "ResponseBuilder.hpp"
 
+#include "CgiHandler.hpp"
+
 class ServerManager
 {
 
@@ -17,6 +19,8 @@ private:
   int epollFd;
   std::map<int, ServerConfig> listeningSockets;
   std::map<int, Client> clients;
+
+  std::map<int, int> cgiToClient; // to track the cgi fds
 
   void sendResponse(int fd);
   void resetClient(Client &client);
@@ -33,4 +37,8 @@ public:
   bool receiveNetworkData(int fd, Client &client);
   void handleBody(Client &client);
   void prepareResponse(Client &client);
+
+  // track and manage CGI fds
+  bool isCgi_fd(int fd) const;
+  void handleCgiOutput(int cgiFd);
 };

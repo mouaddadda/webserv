@@ -34,3 +34,26 @@ std::string StringTrim(const std::string &str)
 
   return str.substr(start, end - start + 1);
 }
+
+
+bool fileExists(const std::string &path)
+{
+    struct stat file_info;
+    if (stat(path.c_str(), &file_info) == 0)
+    {
+        if (S_ISREG(file_info.st_mode))
+            return true;
+    }
+    return false;
+}
+
+bool isDirectory(const std::string &path)
+{
+    struct stat file_info;
+    if (stat(path.c_str(), &file_info) == 0)
+    {
+        if (S_ISDIR(file_info.st_mode))
+            return true;
+    }
+    return false;
+}

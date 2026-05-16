@@ -1,6 +1,10 @@
 #include "CgiHandler.hpp"
+#include "StringUtils.hpp"
 
-CgiHandler::CgiHandler()
+
+
+
+CgiHandler::CgiHandler() : _child_pid(-1), _envp(NULL), _argv(NULL)
 {
 }
 
@@ -9,10 +13,16 @@ CgiHandler::~CgiHandler()
     _freeArrays();
 }
 
+
+
 void CgiHandler::handleCgiRequest(const HttpRequest &request, Client &client, const std::string &physical_path)
 {
     std::cout << "script path: " << physical_path << std::endl;
     std::cout << "executable path: " << client.getCgiPath()  << std::endl;
+    if (!fileExists(physical_path))
+    {
+        throw CGIException(CGI_INVALID_OUTPUT, "CGI script not found");
+    }
 
     init(request, physical_path, client.getCgiPath());
     execute();
@@ -20,6 +30,7 @@ void CgiHandler::handleCgiRequest(const HttpRequest &request, Client &client, co
 
 void CgiHandler::init(const HttpRequest &request, const std::string &physical_path, const std::string &exec_path)
 {
+
     this->physical_path = physical_path;
     this->_executable_path = exec_path;
 
@@ -62,8 +73,6 @@ void CgiHandler::_buildEnv(const HttpRequest &request)
 
     env_vars.push_back("REQUEST_METHOD=" + request.getMethod());
     env_vars.push_back("QUERY_STRING=" + request.getQuery());
-    // env_vars.push_back("CONTENT_LENGTH=" +request.getHeaders().at("Content-Length"));
-    // env_vars.push_back("CONTENT_TYPE=" + request.getHeaders().at("Content-Type"));
     env_vars.push_back("SERVER_PROTOCOL=" + request.getVersion());
     env_vars.push_back("GATEWAY_INTERFACE=CGI/1.1");
     env_vars.push_back("SERVER_SOFTWARE=MyWebServer/1.0");
@@ -107,18 +116,7 @@ void CgiHandler::parentProcess()
 
     close(_pipe_in[1]);
 
-    // Read CGI output
-    char buffer[4096];
-    ssize_t bytes_read;
 
-    while ((bytes_read = read(_pipe_out[0], buffer, sizeof(buffer))) > 0)
-    {
-        _cgi_output.insert(_cgi_output.end(), buffer, buffer + bytes_read);
-    }
-    close(_pipe_out[0]);
-
-    int status;
-    waitpid(_child_pid, &status, WNOHANG);
 }
 
 void CgiHandler::execute()
@@ -161,6 +159,15 @@ pid_t CgiHandler::getPid() const
 //  clear() should close the remaining pipes and optionally send a kill(_child_pid, SIGKILL) to ensure the orphaned script stops running.
 void CgiHandler::clear()
 {
+    if (_child_pid > 0)
+    {
+        kill(_child_pid, SIGKILL);
+        waitpid(_child_pid, NULL, 0);
+    }
+    close(_pipe_in[0]);
+    close(_pipe_in[1]);
+    close(_pipe_out[0]);
+    close(_pipe_out[1]);
 }
 
 void    CgiHandler::_freeArrays()

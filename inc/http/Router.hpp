@@ -12,6 +12,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include "Client.hpp"
+#include "StringUtils.hpp"
 
 
 class Router
@@ -25,8 +26,7 @@ private:
 
     // Internal helper functions
     bool isMethodAllowed(const std::string &method, const LocationConfig &loc);
-    bool isDirectory(const std::string &path) const;
-    bool fileExists(const std::string &path) const;
+
     std::vector<LocationConfig>::const_iterator findLongestMatchLocation(
         const std::string &url_path,
         const std::vector<LocationConfig> &locations);

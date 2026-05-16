@@ -4,6 +4,8 @@
 #include "HttpParser.hpp"
 #include "HttpResponse.hpp"
 
+#define CGI_TIMEOUT_SECONDS 5
+
 class Client
 {
 private:
@@ -15,9 +17,13 @@ private:
   HttpResponse response;
   int serverListenFd;
 
-  // to handel the CGI
+  // to handel the CGI TRACK A
   bool isCgi;
   std::string cgiPath;
+  int         cgiReadFd;
+  pid_t       cgiPid;
+  std::string cgi_output; // or std::vector<char>
+
 
 public:
   Client();
@@ -35,4 +41,10 @@ public:
   void setCgiPath(const std::string &path);
   int getServerListenFd() const;
   HttpResponse &getResponse();
+
+  int getCgiReadFd() const;
+  void setCgiReadFd(int fd);
+  pid_t getCgiPid() const;
+  void setCgiPid(pid_t pid);
+  std::string& getCgiBuffer();
 };

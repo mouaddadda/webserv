@@ -12,9 +12,10 @@ body = sys.stdin.read(content_length)
 
 # 3. Output the HTTP Response (This goes back through the pipe to C++)
 print("HTTP/1.1 200 OK\r")
-print("Content-Type: text/plain\r")
+print("Content-Type: text/html\r")
 print("\r")
 print(f"CGI Execution Successful!")
 print(f"Method used: {method}")
 print(f"Query string: {query}")
 print(f"Body received: {body}")
+
