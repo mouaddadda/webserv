@@ -120,7 +120,7 @@ void ServerManager::prepareResponse(Client &client)
     std::cout << "Prepared CGI response, now monitoring CGI FD " << cgiFd << " for output\n";
 
     // Map the CGI pipe to this client
-    cgiToClient[cgiFd] = client.getFd();
+    // cgiToClient[cgiFd] = client.getFd();
 
     // Tell Epoll to watch the CGI pipe for Reading (EPOLLIN)
     struct epoll_event event;
@@ -131,6 +131,7 @@ void ServerManager::prepareResponse(Client &client)
       std::cerr << "Failed to add CGI FD to epoll\n";
       closeClientConnection(client.getFd());
     }
+    cgiToClient[cgiFd] = client.getFd();
   }
   else
   {
@@ -380,7 +381,11 @@ void ServerManager::run()
     {
       int cgiFd = it->first;
       int clientFd = it->second;
-      Client &cgiClient = clients[clientFd];
+
+      std::map<int, Client>::iterator clientIt = clients.find(clientFd);
+      if (clientIt == clients.end())
+         continue;
+      Client &cgiClient = clientIt->second;
 
       if (cgiClient.getIsCgi())
       {
@@ -388,14 +393,17 @@ void ServerManager::run()
         if (current_time - cgiClient.getLastActiveTime() > CGI_TIMEOUT_SECONDS)
         {
           std::cout << "CGI process for client FD " << clientFd << " timed out. Terminating CGI process.\n";
-          kill(cgiClient.getCgiPid(), SIGKILL);
-          waitpid(cgiClient.getCgiPid(), NULL, 0);
+          pid_t cgiPid = cgiClient.getCgiPid();
+           if (cgiPid > 0)
+           {
+             kill(cgiPid, SIGKILL);
+             waitpid(cgiPid, NULL, 0);
+           }
           epoll_ctl(epollFd, EPOLL_CTL_DEL, cgiFd, NULL);
           close(cgiFd);
           // cgiToClient.erase(cgiFd);
 
           ResponseBuilder::buildErrorResponse(504, cgiClient.getResponse(), listeningSockets[cgiClient.getServerListenFd()]);
-
 
           cgiClient.setCgiPid(-1);
           cgiClient.setCgiReadFd(-1);
@@ -456,11 +464,13 @@ void ServerManager::handleCgiOutput(int cgiFd)
   Client &client = clients[clientFd];
 
   char buffer[BUFFER_SIZE];
-  int bytesRead = read(cgiFd, buffer, sizeof(buffer));
+  ssize_t bytesRead = read(cgiFd, buffer, sizeof(buffer));
 
   if (bytesRead > 0)
   {
     client.getCgiBuffer().append(buffer, bytesRead);
+    // Update last active time to prevent premature timeout
+    client.updateLastActiveTime();
   }
   else if (bytesRead == 0)
   { // EOF REACHED: The script is finished!
