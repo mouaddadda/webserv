@@ -1,10 +1,10 @@
 #include "ServerConfig.hpp"
-#include "Socket.hpp"
 #include "ServerManager.hpp"
-
+#include <csignal>
 
 int main(int argc, char **argv)
 {
+    signal(SIGPIPE, SIG_IGN);
     if (argc != 2)
     {
         std::cerr << "Usage: ./webserv [configuration file]" << std::endl;
