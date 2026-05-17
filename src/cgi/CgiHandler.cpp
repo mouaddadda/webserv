@@ -76,6 +76,9 @@ void CgiHandler::_buildEnv(const HttpRequest &request)
     env_vars.push_back("SERVER_PROTOCOL=" + request.getVersion());
     env_vars.push_back("GATEWAY_INTERFACE=CGI/1.1");
     env_vars.push_back("SERVER_SOFTWARE=MyWebServer/1.0");
+    env_vars.push_back("REDIRECT_STATUS=200");
+    env_vars.push_back("SCRIPT_FILENAME=" + physical_path); 
+
 
 
 

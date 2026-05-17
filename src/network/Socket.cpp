@@ -1,7 +1,4 @@
 #include "Socket.hpp"
-#include <arpa/inet.h> 
-#include <netdb.h>  
-#include <unistd.h>
 
 int Socket::setupListeningSocket(int port, const std::string& host) {
 

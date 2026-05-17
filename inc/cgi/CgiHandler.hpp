@@ -5,12 +5,13 @@
 #include <map>
 #include <vector>
 #include <sys/types.h>
-#include "Client.hpp"
 #include <cstring>
 #include <iostream>
 #include <unistd.h>
 #include <sys/wait.h>
+
 #include "CGIException.hpp"
+#include "Client.hpp"
 
 enum CGIError {
     CGI_SUCCESS,

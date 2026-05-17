@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>504 Gateway Timeout | WebServe</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+            colors: {
+              background: "hsl(var(--background))",
+              foreground: "hsl(var(--foreground))",
+              card: "hsl(var(--card))",
+              "card-foreground": "hsl(var(--card-foreground))",
+              border: "hsl(var(--border))",
+              input: "hsl(var(--input))",
+              primary: "hsl(var(--primary))",
+              "primary-foreground": "hsl(var(--primary-foreground))",
+              muted: "hsl(var(--muted))",
+              "muted-foreground": "hsl(var(--muted-foreground))",
+              ring: "hsl(var(--primary))",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      /* Exact same White, Black, & Smooth Blue Variables */
+      @layer base {
+        :root {
+          --background: 0 0% 100%;
+          --foreground: 0 0% 0%;
+          --card: 0 0% 100%;
+          --card-foreground: 0 0% 0%;
+          --border: 220 13% 91%;
+          --input: 220 13% 91%;
+          --primary: 221 83% 53%;
+          --primary-foreground: 0 0% 100%;
+          --muted: 220 14% 96%;
+          --muted-foreground: 220 9% 46%;
+        }
+        .dark {
+          --background: 0 0% 2%;
+          --foreground: 0 0% 100%;
+          --card: 0 0% 5%;
+          --card-foreground: 0 0% 100%;
+          --border: 0 0% 15%;
+          --input: 0 0% 15%;
+          --primary: 217 91% 60%;
+          --primary-foreground: 0 0% 100%;
+          --muted: 0 0% 12%;
+          --muted-foreground: 0 0% 65%;
+        }
+      }
+      body {
+        background-color: var(--background);
+        color: var(--foreground);
+        font-family: "Inter", sans-serif;
+      }
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: hsl(var(--border));
+        border-radius: 4px;
+      }
+      .dark ::-webkit-scrollbar-thumb {
+        background: hsl(var(--muted));
+      }
+    </style>
+  </head>
+  <body
+    class="min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))] transition-colors duration-300 antialiased selection:bg-[hsl(var(--primary))] selection:text-[hsl(var(--primary-foreground))] flex flex-col"
+  >
+    <!-- Top Navigation with Back Button -->
+    <nav
+      class="sticky top-0 z-50 w-full border-b border-[hsl(var(--border))] bg-[hsl(var(--background))]/95 backdrop-blur supports-[backdrop-filter]:bg-[hsl(var(--background))]/60"
+    >
+      <div
+        class="container mx-auto px-4 h-14 flex items-center justify-between"
+      >
+        <div class="flex items-center gap-4">
+          <a
+            href="/"
+            class="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--muted))] h-9 px-3 gap-2 border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+          >
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Dashboard
+          </a>
+        </div>
+
+        <div
+          class="flex items-center gap-2 font-semibold tracking-tight text-lg"
+        >
+          <i
+            data-lucide="shield-alert"
+            class="w-5 h-5 text-[hsl(var(--primary))]"
+          ></i>
+          <span>WebServe Status</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Error Content -->
+    <main
+      class="container mx-auto px-4 py-16 flex-1 flex flex-col items-center justify-center"
+    >
+      <div class="w-full max-w-2xl text-center flex flex-col items-center">
+        <!-- Error Code Banner -->
+        <div
+          class="inline-flex items-center rounded-full border border-[hsl(var(--border))] px-3 py-1 text-sm font-semibold text-[hsl(var(--foreground))] bg-[hsl(var(--muted))] mb-8 gap-2 shadow-sm"
+        >
+          <i data-lucide="timer" class="w-4 h-4 text-orange-500"></i>
+          Request Timeout
+        </div>
+
+        <!-- Massive 504 Text -->
+        <h1
+          class="text-8xl sm:text-9xl font-extrabold tracking-tighter text-[hsl(var(--primary))] mb-4 drop-shadow-md"
+        >
+          504
+        </h1>
+
+        <!-- Title -->
+        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
+          Gateway Timeout
+        </h2>
+
+        <!-- Description -->
+        <p class="text-lg text-[hsl(var(--muted-foreground))] mb-10 max-w-xl">
+          The server, while acting as a gateway or proxy, did not receive a
+          timely response from the upstream server or CGI script. The process
+          took too long and had to be terminated.
+        </p>
+
+        <!-- Action Button -->
+        <a
+          href="/"
+          class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90 h-11 px-8 gap-2 shadow-md"
+        >
+          <i data-lucide="home" class="w-4 h-4"></i> Return to Safety
+        </a>
+      </div>
+    </main>
+
+    <script>
+      // Initialize Lucide Icons
+      lucide.createIcons();
+
+      // ----------------------------------------------------
+      // THEME COOKIE READER (Matches Dashboard)
+      // ----------------------------------------------------
+      window.onload = () => {
+        const cookies = document.cookie.split(";");
+        let theme = "dark"; // default
+
+        for (let c of cookies) {
+          const [key, val] = c.trim().split("=");
+          if (key === "theme") {
+            theme = val;
+          }
+        }
+
+        if (theme === "light") {
+          document.documentElement.classList.remove("dark");
+        } else {
+          document.documentElement.classList.add("dark");
+        }
+      };
+    </script>
+  </body>
+</html>

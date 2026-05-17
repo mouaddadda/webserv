@@ -1,358 +1,308 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DELETE Tester - WebServ</title>
+    <title>WebServe | Delete Resource</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
+    <script src="https://unpkg.com/lucide@latest"></script>
+
     <script>
       tailwind.config = {
+        darkMode: "class",
         theme: {
           extend: {
             fontFamily: {
               sans: ["Inter", "sans-serif"],
             },
             colors: {
-              background: "#000000",
-              foreground: "#ffffff",
-              card: "#0a0a0c",
-              cardForeground: "#ffffff",
-              primary: "#007AFF",
-              primaryForeground: "#ffffff",
-              secondary: "#1c1c1e",
-              secondaryForeground: "#ffffff",
-              muted: "#1c1c1e",
-              mutedForeground: "#8e8e93",
-              destructive: "#ff3b30",
-              destructiveForeground: "#ffffff",
-              border: "#2c2c2e",
-              input: "#2c2c2e",
-              ring: "#007AFF",
+              background: "hsl(var(--background))",
+              foreground: "hsl(var(--foreground))",
+              card: "hsl(var(--card))",
+              "card-foreground": "hsl(var(--card-foreground))",
+              border: "hsl(var(--border))",
+              input: "hsl(var(--input))",
+              primary: "hsl(var(--primary))",
+              "primary-foreground": "hsl(var(--primary-foreground))",
+              muted: "hsl(var(--muted))",
+              "muted-foreground": "hsl(var(--muted-foreground))",
+              ring: "hsl(var(--primary))",
+              destructive: "hsl(0 84.2% 60.2%)",
+              "destructive-foreground": "hsl(0 0% 98%)",
             },
           },
         },
       };
     </script>
     <style>
-      body {
-        font-family: "Inter", sans-serif;
-        background-color: #000000;
-        color: #ffffff;
-        -webkit-font-smoothing: antialiased;
+      @layer base {
+        :root {
+          --background: 0 0% 100%;
+          --foreground: 0 0% 0%;
+          --card: 0 0% 100%;
+          --card-foreground: 0 0% 0%;
+          --border: 220 13% 91%;
+          --input: 220 13% 91%;
+          --primary: 221 83% 53%;
+          --primary-foreground: 0 0% 100%;
+          --muted: 220 14% 96%;
+          --muted-foreground: 220 9% 46%;
+        }
+        .dark {
+          --background: 0 0% 2%;
+          --foreground: 0 0% 100%;
+          --card: 0 0% 5%;
+          --card-foreground: 0 0% 100%;
+          --border: 0 0% 15%;
+          --input: 0 0% 15%;
+          --primary: 217 91% 60%;
+          --primary-foreground: 0 0% 100%;
+          --muted: 0 0% 12%;
+          --muted-foreground: 0 0% 65%;
+        }
       }
-
-      /* Custom Scrollbar for Terminal */
-      .terminal-scroll::-webkit-scrollbar {
+      body {
+        background-color: var(--background);
+        color: var(--foreground);
+        font-family: "Inter", sans-serif;
+      }
+      ::-webkit-scrollbar {
         width: 8px;
       }
-      .terminal-scroll::-webkit-scrollbar-track {
-        background: #000000;
+      ::-webkit-scrollbar-track {
+        background: transparent;
       }
-      .terminal-scroll::-webkit-scrollbar-thumb {
-        background: #2c2c2e;
+      ::-webkit-scrollbar-thumb {
+        background: hsl(var(--border));
         border-radius: 4px;
       }
-      .terminal-scroll::-webkit-scrollbar-thumb:hover {
-        background: #3a3a3c;
+      .dark ::-webkit-scrollbar-thumb {
+        background: hsl(var(--muted));
       }
     </style>
   </head>
   <body
-    class="bg-background text-foreground flex flex-col min-h-screen selection:bg-destructive selection:text-destructiveForeground"
+    class="min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))] transition-colors duration-300 antialiased selection:bg-[hsl(var(--primary))] selection:text-[hsl(var(--primary-foreground))] flex flex-col"
   >
-    <!-- Header -->
-    <header
-      class="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+    <nav
+      class="sticky top-0 z-50 w-full border-b border-[hsl(var(--border))] bg-[hsl(var(--background))]/95 backdrop-blur supports-[backdrop-filter]:bg-[hsl(var(--background))]/60"
     >
       <div
-        class="container mx-auto px-4 md:px-6 h-14 flex items-center justify-between"
+        class="container mx-auto px-4 h-14 flex items-center justify-between"
       >
-        <a
-          href="/"
-          class="flex items-center gap-2 font-bold text-lg tracking-tight hover:opacity-80 transition-opacity"
-        >
-          <div
-            class="w-6 h-6 bg-primary text-primaryForeground rounded flex items-center justify-center"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path
-                d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"
-              />
-            </svg>
-          </div>
-          WebServ<span class="text-mutedForeground font-normal">/42</span>
-        </a>
-        <nav class="flex items-center gap-6 text-sm font-medium">
+        <div class="flex items-center gap-4">
           <a
             href="/"
-            class="text-mutedForeground hover:text-foreground transition-colors"
-            >Home</a
+            class="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--muted))] h-9 px-3 gap-2 border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
           >
-          <a
-            href="/upload/"
-            class="text-mutedForeground hover:text-foreground transition-colors"
-            >Upload</a
-          >
-          <a
-            href="/delete/"
-            class="text-foreground transition-colors border-b-2 border-destructive pb-1"
-            >Delete</a
-          >
-        </nav>
-      </div>
-    </header>
-
-    <main class="flex-1 container mx-auto px-4 py-12 md:py-24 max-w-5xl">
-      <div class="mb-10 text-center md:text-left">
-        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">
-          Test DELETE Method
-        </h1>
-        <p class="text-mutedForeground max-w-2xl">
-          Send a raw HTTP DELETE request to your WebServ to verify file removal,
-          permission handling, and response status codes (200, 202, 204, or
-          403/404).
-        </p>
-      </div>
-
-      <div class="grid lg:grid-cols-2 gap-8 items-start">
-        <!-- Delete Control Panel -->
-        <div class="bg-card border border-border rounded-xl p-6 shadow-sm">
-          <div class="mb-6 flex items-center gap-3 border-b border-border pb-4">
-            <div
-              class="w-10 h-10 rounded bg-destructive/10 text-destructive flex items-center justify-center border border-destructive/20"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M3 6h18" />
-                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-lg font-semibold">Target Resource</h2>
-              <p class="text-xs text-mutedForeground">
-                Specify the relative path to delete.
-              </p>
-            </div>
-          </div>
-
-          <div class="space-y-6">
-            <div class="space-y-2">
-              <label
-                for="deletePath"
-                class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >File Path</label
-              >
-              <div class="relative">
-                <span
-                  class="absolute left-3 top-2.5 text-mutedForeground text-sm font-mono"
-                  >/</span
-                >
-                <input
-                  type="text"
-                  id="deletePath"
-                  placeholder="uploads/image.png"
-                  class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 pl-6 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-mutedForeground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 transition-colors font-mono"
-                  value="uploads/test.txt"
-                />
-              </div>
-              <p class="text-[13px] text-mutedForeground">
-                This path will be appended to the current origin.
-              </p>
-            </div>
-
-            <button
-              id="deleteBtn"
-              class="w-full inline-flex h-10 items-center justify-center rounded-md bg-destructive px-4 py-2 text-sm font-bold text-destructiveForeground shadow transition-colors hover:bg-destructive/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98]"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="mr-2"
-              >
-                <path
-                  d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
-                />
-              </svg>
-              Execute DELETE
-            </button>
-          </div>
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Dashboard
+          </a>
         </div>
 
-        <!-- Terminal Output -->
         <div
-          class="bg-background border border-border rounded-xl shadow-sm overflow-hidden flex flex-col h-[400px]"
+          class="flex items-center gap-2 font-semibold tracking-tight text-lg"
         >
+          <i
+            data-lucide="trash-2"
+            class="w-5 h-5 text-[hsl(var(--primary))]"
+          ></i>
+          <span>Delete Center</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main
+      class="container mx-auto px-4 py-16 flex-1 flex flex-col items-center justify-center"
+    >
+      <div class="w-full max-w-xl">
+        <!-- Delete Card -->
+        <div
+          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-lg flex flex-col overflow-hidden"
+        >
+          <!-- Card Header -->
           <div
-            class="flex items-center px-4 py-3 bg-card border-b border-border shrink-0"
+            class="flex flex-col space-y-1.5 p-6 pb-4 border-b border-[hsl(var(--border))] bg-[hsl(var(--muted))]/30"
           >
-            <div class="flex space-x-2">
-              <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
-              <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
-              <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
-            </div>
-            <div
-              class="ml-4 text-xs text-mutedForeground font-mono flex items-center justify-between w-full"
+            <h3
+              class="text-2xl font-semibold leading-none tracking-tight text-red-500 flex items-center gap-2"
             >
-              <span>HTTP Client Log</span>
-              <button
-                onclick="clearTerminal()"
-                class="text-mutedForeground hover:text-foreground transition-colors"
-                title="Clear Terminal"
+              Danger Zone
+            </h3>
+            <p class="text-sm text-[hsl(var(--muted-foreground))] pt-1">
+              Send an HTTP
+              <code
+                class="font-mono text-xs bg-[hsl(var(--background))] px-1 py-0.5 rounded border border-[hsl(var(--border))] text-red-500"
+                >DELETE</code
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M3 6h18" />
-                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                </svg>
-              </button>
-            </div>
+              request to remove a resource from the server.
+            </p>
           </div>
-          <div
-            id="terminalBody"
-            class="p-4 font-mono text-sm leading-relaxed overflow-y-auto terminal-scroll flex-1 text-mutedForeground"
-          >
-            <div class="text-primary mb-2">
-              WebServ DELETE tester initialized. Ready to send requests.
-            </div>
+
+          <!-- Card Body -->
+          <div class="p-6">
+            <form
+              id="delete-form"
+              class="space-y-6"
+              onsubmit="return handleDelete(event);"
+            >
+              <div class="space-y-2">
+                <label
+                  for="target_path"
+                  class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                >
+                  Target File Path
+                </label>
+                <div class="relative">
+                  <div
+                    class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-[hsl(var(--muted-foreground))]"
+                  >
+                    <i data-lucide="file-minus" class="w-4 h-4"></i>
+                  </div>
+                  <input
+                    type="text"
+                    id="target_path"
+                    name="target_path"
+                    placeholder="/uploads/old_image.png"
+                    required
+                    class="flex h-11 w-full rounded-md border border-[hsl(var(--input))] bg-transparent px-3 py-2 pl-10 text-sm placeholder:text-[hsl(var(--muted-foreground))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:border-transparent disabled:cursor-not-allowed disabled:opacity-50 transition-all"
+                  />
+                </div>
+                <p class="text-[0.8rem] text-[hsl(var(--muted-foreground))]">
+                  Ensure your C++ server configuration allows DELETE methods for
+                  this directory.
+                </p>
+              </div>
+
+              <!-- Result Box (Hidden by default) -->
+              <div
+                id="result-box"
+                class="hidden rounded-md border p-4 text-sm font-mono flex items-start gap-3"
+              >
+                <i
+                  id="result-icon"
+                  data-lucide="info"
+                  class="w-5 h-5 shrink-0 mt-0.5"
+                ></i>
+                <div class="flex flex-col gap-1 w-full">
+                  <span id="result-status" class="font-bold"></span>
+                  <span
+                    id="result-message"
+                    class="text-xs text-[hsl(var(--muted-foreground))] break-all"
+                  ></span>
+                </div>
+              </div>
+
+              <!-- Submit Button -->
+              <button
+                type="submit"
+                id="submit-btn"
+                class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-red-500 text-white hover:bg-red-600 h-11 px-8 w-full gap-2 shadow-sm"
+              >
+                <i data-lucide="trash-2" class="w-4 h-4"></i> Permanently Delete
+              </button>
+            </form>
           </div>
         </div>
       </div>
     </main>
 
     <script>
-      const deletePathInput = document.getElementById("deletePath");
-      const deleteBtn = document.getElementById("deleteBtn");
-      const terminal = document.getElementById("terminalBody");
+      lucide.createIcons();
 
-      function appendLog(htmlText) {
-        const div = document.createElement("div");
-        div.innerHTML = htmlText;
-        div.className = "mb-1 break-all";
-        terminal.appendChild(div);
-        terminal.scrollTop = terminal.scrollHeight;
-      }
+      window.onload = () => {
+        const cookies = document.cookie.split(";");
+        let theme = "dark"; // default
 
-      function clearTerminal() {
-        terminal.innerHTML =
-          '<div class="text-primary mb-2">Terminal cleared. Ready.</div>';
-      }
-
-      function getStatusColor(status) {
-        if (status >= 200 && status < 300) return "text-green-500 font-bold";
-        if (status >= 300 && status < 400) return "text-yellow-500 font-bold";
-        if (status >= 400 && status < 500) return "text-orange-500 font-bold";
-        return "text-red-500 font-bold";
-      }
-
-      deleteBtn.addEventListener("click", async () => {
-        let path = deletePathInput.value.trim();
-        if (path.startsWith("/")) {
-          path = path.substring(1);
+        for (let c of cookies) {
+          const [key, val] = c.trim().split("=");
+          if (key === "theme") {
+            theme = val;
+          }
         }
 
-        const targetUrl = `/${path}`;
+        if (theme === "light") {
+          document.documentElement.classList.remove("dark");
+        } else {
+          document.documentElement.classList.add("dark");
+        }
+      };
 
-        // Format Current Time
-        const now = new Date();
-        const timeStr = `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}:${now.getSeconds().toString().padStart(2, "0")}`;
+      async function handleDelete(e) {
+        e.preventDefault();
 
-        appendLog(
-          `<br><span class="text-foreground">[${timeStr}]</span> <span class="text-destructive font-bold">DELETE</span> <span class="text-foreground">${targetUrl}</span> HTTP/1.1`,
-        );
-        appendLog(`Host: ${window.location.host}`);
-        appendLog(`Accept: */*`);
-        appendLog(
-          `<span class="text-mutedForeground italic">-- Waiting for server response --</span>`,
-        );
+        const pathInput = document.getElementById("target_path").value;
+        if (!pathInput) return;
 
-        deleteBtn.disabled = true;
-        deleteBtn.classList.add("opacity-50", "cursor-not-allowed");
+        const btn = document.getElementById("submit-btn");
+        const resultBox = document.getElementById("result-box");
+        const resultStatus = document.getElementById("result-status");
+        const resultMessage = document.getElementById("result-message");
+        const resultIcon = document.getElementById("result-icon");
+
+        const originalBtnText = btn.innerHTML;
+        btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Processing...`;
+        btn.classList.add("opacity-70", "cursor-not-allowed");
+        lucide.createIcons();
+
+        resultBox.classList.add("hidden");
+        resultBox.className =
+          "hidden rounded-md border p-4 text-sm font-mono flex items-start gap-3";
 
         try {
-          const startTime = performance.now();
-          const response = await fetch(targetUrl, {
+          const response = await fetch(pathInput, {
             method: "DELETE",
           });
-          const endTime = performance.now();
-          const ms = (endTime - startTime).toFixed(1);
 
-          appendLog(
-            `<br><span class="text-foreground">HTTP/1.1</span> <span class="${getStatusColor(response.status)}">${response.status} ${response.statusText}</span>`,
-          );
+          resultBox.classList.remove("hidden");
 
-          // Print headers
-          for (let [key, value] of response.headers) {
-            appendLog(`<span class="text-primary">${key}:</span> ${value}`);
+          if (response.ok) {
+            resultBox.classList.add(
+              "border-green-500/50",
+              "bg-green-500/10",
+              "text-green-600",
+              "dark:text-green-400",
+            );
+            resultIcon.setAttribute("data-lucide", "check-circle-2");
+            resultStatus.textContent = `Success: ${response.status} ${response.statusText}`;
+            resultMessage.textContent = `The resource at ${pathInput} was successfully deleted.`;
+          } else {
+            resultBox.classList.add(
+              "border-orange-500/50",
+              "bg-orange-500/10",
+              "text-orange-600",
+              "dark:text-orange-400",
+            );
+            resultIcon.setAttribute("data-lucide", "alert-triangle");
+            resultStatus.textContent = `Error: ${response.status} ${response.statusText}`;
+            resultMessage.textContent = `The server rejected the delete request for ${pathInput}. Check permissions or existence.`;
           }
-          appendLog(
-            `<span class="text-mutedForeground text-xs italic">Roundtrip time: ${ms}ms</span>`,
-          );
         } catch (error) {
-          appendLog(
-            `<br><span class="text-red-500 font-bold">Error: Connection failed.</span>`,
+          resultBox.classList.remove("hidden");
+          resultBox.classList.add(
+            "border-red-500/50",
+            "bg-red-500/10",
+            "text-red-600",
+            "dark:text-red-400",
           );
-          appendLog(
-            `<span class="text-mutedForeground">${error.message}</span>`,
-          );
-          appendLog(
-            `<span class="text-yellow-500 text-xs mt-1">Make sure your WebServ is running and you are accessing this page through its port (e.g., localhost:8080).</span>`,
-          );
+          resultIcon.setAttribute("data-lucide", "x-circle");
+          resultStatus.textContent = "Network Error / Server Offline";
+          resultMessage.textContent = error.message;
         } finally {
-          deleteBtn.disabled = false;
-          deleteBtn.classList.remove("opacity-50", "cursor-not-allowed");
+          btn.innerHTML = `<i data-lucide="trash-2" class="w-4 h-4"></i> Permanently Delete`;
+          btn.classList.remove("opacity-70", "cursor-not-allowed");
+          lucide.createIcons();
         }
-      });
 
-      // Allow pressing Enter in the input to trigger delete
-      deletePathInput.addEventListener("keypress", function (e) {
-        if (e.key === "Enter") {
-          deleteBtn.click();
-        }
-      });
+        return false;
+      }
     </script>
   </body>
 </html>

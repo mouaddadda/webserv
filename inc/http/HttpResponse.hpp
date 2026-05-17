@@ -16,6 +16,7 @@ private:
   std::map<std::string, std::string> headers;
   std::vector<char> responseBuffer;
   std::ifstream fileStream;
+  std::vector<std::string> cookiesToSet;
 
   size_t bytesSent;
   size_t totalBytesToSend;
@@ -46,6 +47,7 @@ public:
   void setBody(const std::vector<char> &bodyData);
   void setIsReady(bool ready);
   void addBytesSent(size_t bytes);
+  void addCookie(const std::string &cookieString);
 
   std::string getDefaultStatusMessage(int code) const;
   bool isFileStreamOpen() const;

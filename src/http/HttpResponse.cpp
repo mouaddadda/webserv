@@ -36,6 +36,7 @@ void HttpResponse::clear()
   bytesSent = 0;
   totalBytesToSend = 0;
   isReady = false;
+  cookiesToSet.clear();
 
   if (fileStream.is_open())
     fileStream.close();
@@ -114,6 +115,11 @@ void HttpResponse::addBytesSent(size_t bytes)
   bytesSent += bytes;
 }
 
+void HttpResponse::addCookie(const std::string &cookieString)
+{
+  cookiesToSet.push_back(cookieString);
+}
+
 int HttpResponse::getStatusCode() const
 {
   return statusCode;
@@ -187,6 +193,9 @@ void HttpResponse::buildResponseBuffer()
 
   for (std::map<std::string, std::string>::const_iterator it = headers.begin(); it != headers.end(); ++it)
     headerStream << it->first << ": " << it->second << "\r\n";
+
+  for (size_t i = 0; i < cookiesToSet.size(); ++i)
+    headerStream << "Set-Cookie: " << cookiesToSet[i] << "\r\n";
 
   headerStream << "\r\n";
 

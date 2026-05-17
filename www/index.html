@@ -1,2008 +1,362 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WebServ - Professional Hosting & Infrastructure</title>
+    <title>WebServe | 42 Project Dashboard</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
+    <script src="https://unpkg.com/lucide@latest"></script>
+
     <script>
       tailwind.config = {
+        darkMode: "class",
         theme: {
           extend: {
             fontFamily: {
               sans: ["Inter", "sans-serif"],
             },
             colors: {
-              background: "#000000",
-              foreground: "#ffffff",
-              card: "#0a0a0c",
-              cardForeground: "#ffffff",
-              popover: "#0a0a0c",
-              popoverForeground: "#ffffff",
-              primary: "#007AFF",
-              primaryForeground: "#ffffff",
-              secondary: "#1c1c1e",
-              secondaryForeground: "#ffffff",
-              muted: "#1c1c1e",
-              mutedForeground: "#8e8e93",
-              accent: "#1c1c1e",
-              accentForeground: "#ffffff",
-              destructive: "#ff3b30",
-              destructiveForeground: "#ffffff",
-              border: "#2c2c2e",
-              input: "#2c2c2e",
-              ring: "#007AFF",
-            },
-            animation: {
-              "fade-in-up":
-                "fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards",
-              marquee: "marquee 30s linear infinite",
-              "pulse-slow": "pulseSlow 8s ease-in-out infinite",
-              shake: "shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite",
-            },
-            keyframes: {
-              fadeInUp: {
-                "0%": { opacity: "0", transform: "translateY(20px)" },
-                "100%": { opacity: "1", transform: "translateY(0)" },
-              },
-              marquee: {
-                "0%": { transform: "translateX(0%)" },
-                "100%": { transform: "translateX(-50%)" },
-              },
-              pulseSlow: {
-                "0%, 100%": { opacity: "0.1", transform: "scale(1)" },
-                "50%": { opacity: "0.25", transform: "scale(1.1)" },
-              },
-              shake: {
-                "0%, 100%": { transform: "translateX(0)" },
-                "25%": { transform: "translateX(-4px) rotate(-1deg)" },
-                "75%": { transform: "translateX(4px) rotate(1deg)" },
-              },
+              background: "hsl(var(--background))",
+              foreground: "hsl(var(--foreground))",
+              card: "hsl(var(--card))",
+              "card-foreground": "hsl(var(--card-foreground))",
+              border: "hsl(var(--border))",
+              input: "hsl(var(--input))",
+              primary: "hsl(var(--primary))",
+              "primary-foreground": "hsl(var(--primary-foreground))",
+              muted: "hsl(var(--muted))",
+              "muted-foreground": "hsl(var(--muted-foreground))",
+              ring: "hsl(var(--primary))",
             },
           },
         },
       };
     </script>
     <style>
+      @layer base {
+        :root {
+          --background: 0 0% 100%;
+          --foreground: 0 0% 0%;
+          --card: 0 0% 100%;
+          --card-foreground: 0 0% 0%;
+          --border: 220 13% 91%;
+          --input: 220 13% 91%;
+          --primary: 221 83% 53%;
+          --primary-foreground: 0 0% 100%;
+          --muted: 220 14% 96%;
+          --muted-foreground: 220 9% 46%;
+        }
+        .dark {
+          --background: 0 0% 2%;
+          --foreground: 0 0% 100%;
+          --card: 0 0% 5%;
+          --card-foreground: 0 0% 100%;
+          --border: 0 0% 15%;
+          --input: 0 0% 15%;
+          --primary: 217 91% 60%;
+          --primary-foreground: 0 0% 100%;
+          --muted: 0 0% 12%;
+          --muted-foreground: 0 0% 65%;
+        }
+      }
       body {
+        background-color: var(--background);
+        color: var(--foreground);
         font-family: "Inter", sans-serif;
-        background-color: #000000;
-        color: #ffffff;
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-        transition: filter 0.5s ease;
       }
 
-      .no-scrollbar::-webkit-scrollbar {
-        display: none;
+      ::-webkit-scrollbar {
+        width: 8px;
       }
-      .no-scrollbar {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
+      ::-webkit-scrollbar-track {
+        background: transparent;
       }
-
-      .term-cursor::after {
-        content: "█";
-        animation: blink 1s step-start infinite;
-        color: #007aff;
-        margin-left: 4px;
+      ::-webkit-scrollbar-thumb {
+        background: hsl(var(--border));
+        border-radius: 4px;
       }
-      @keyframes blink {
-        50% {
-          opacity: 0;
-        }
-      }
-
-      .delay-100 {
-        animation-delay: 100ms;
-      }
-      .delay-200 {
-        animation-delay: 200ms;
-      }
-      .delay-300 {
-        animation-delay: 300ms;
-      }
-
-      .char-frame {
-        display: none;
-      }
-      .char-frame.active {
-        display: block;
-      }
-
-      .arm-back,
-      .leg-back {
-        fill: none;
-        stroke: #8e8e93;
-        stroke-linecap: round;
-      }
-      .arm-back {
-        stroke-width: 5;
-      }
-      .leg-back {
-        stroke-width: 6;
-      }
-      .arm-front,
-      .leg-front {
-        fill: none;
-        stroke: #ffffff;
-        stroke-linecap: round;
-      }
-      .arm-front {
-        stroke-width: 5;
-      }
-      .leg-front {
-        stroke-width: 6;
-      }
-      .torso {
-        fill: none;
-        stroke: #ffffff;
-        stroke-width: 12;
-        stroke-linecap: round;
-      }
-      .head-box {
-        fill: #1c1c1e;
-        stroke: #ffffff;
-        stroke-width: 3;
-      }
-      .head-screen {
-        fill: #000000;
-      }
-      .bot-svg {
-        transform-origin: 50% 100%;
-      }
-
-      /* Smooth Expressive Eyes */
-      .eye-left {
-        d: path("M 43 22 Q 45 22 47 22");
-        transform-origin: 45px 22px;
-      }
-      .eye-right {
-        d: path("M 53 22 Q 55 22 57 22");
-        transform-origin: 55px 22px;
-      }
-      .bot-svg .eye-left,
-      .bot-svg .eye-right {
-        fill: none;
-        stroke: #007aff;
-        stroke-width: 3;
-        stroke-linecap: round;
-        transition:
-          d 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-          stroke 0.3s ease,
-          stroke-width 0.3s ease;
-        animation: bot-blink 4s infinite;
-      }
-      @keyframes bot-blink {
-        0%,
-        96%,
-        100% {
-          transform: scaleY(1);
-        }
-        98% {
-          transform: scaleY(0.1);
-        }
-      }
-
-      /* Emotions Engine */
-      .bot-svg.emotion-happy .eye-left {
-        d: path("M 43 23 Q 45 18 47 23");
-      }
-      .bot-svg.emotion-happy .eye-right {
-        d: path("M 53 23 Q 55 18 57 23");
-      }
-      .bot-svg.emotion-sad .eye-left {
-        d: path("M 43 20 Q 45 24 47 20");
-      }
-      .bot-svg.emotion-sad .eye-right {
-        d: path("M 53 20 Q 55 24 57 20");
-      }
-      .bot-svg.emotion-surprised .eye-left {
-        d: path("M 43 22 Q 45 14 47 22");
-      }
-      .bot-svg.emotion-surprised .eye-right {
-        d: path("M 53 22 Q 55 14 57 22");
-      }
-
-      .bot-svg.focused .eye-left {
-        d: path("M 42 20 Q 45 21 47 23");
-        stroke: #00ffcc;
-        stroke-width: 4;
-      }
-      .bot-svg.focused .eye-right {
-        d: path("M 53 23 Q 55 21 58 20");
-        stroke: #00ffcc;
-        stroke-width: 4;
-      }
-
-      .bot-svg.emotion-panic .eye-left {
-        d: path("M 42 22 Q 45 10 48 22");
-        stroke: #ff3b30;
-        stroke-width: 4;
-        animation: none;
-      }
-      .bot-svg.emotion-panic .eye-right {
-        d: path("M 52 22 Q 55 10 58 22");
-        stroke: #ff3b30;
-        stroke-width: 4;
-        animation: none;
-      }
-
-      /* Frantic arm shaking in panic mode */
-      @keyframes flail-arm-back {
-        0%,
-        100% {
-          transform: rotate(0deg);
-        }
-        50% {
-          transform: rotate(-35deg);
-        }
-      }
-      @keyframes flail-arm-front {
-        0%,
-        100% {
-          transform: rotate(0deg);
-        }
-        50% {
-          transform: rotate(35deg);
-        }
-      }
-      .bot-svg.emotion-panic .frame-panic .arm-back {
-        transform-origin: 50px 40px;
-        animation: flail-arm-back 0.12s infinite ease-in-out;
-      }
-      .bot-svg.emotion-panic .frame-panic .arm-front {
-        transform-origin: 50px 40px;
-        animation: flail-arm-front 0.12s infinite ease-in-out;
-      }
-
-      /* Funny "Explaining" Hand Gestures */
-      @keyframes explain-arm-1 {
-        0%,
-        100% {
-          transform: rotate(0deg);
-        }
-        30% {
-          transform: rotate(-45deg);
-        }
-        70% {
-          transform: rotate(15deg);
-        }
-      }
-      @keyframes explain-arm-2 {
-        0%,
-        100% {
-          transform: rotate(0deg);
-        }
-        40% {
-          transform: rotate(40deg);
-        }
-        80% {
-          transform: rotate(-20deg);
-        }
-      }
-      .bot-svg.explaining .arm-front {
-        transform-origin: 50px 40px;
-        animation: explain-arm-1 0.7s infinite alternate ease-in-out;
-      }
-      .bot-svg.explaining .arm-back {
-        transform-origin: 50px 40px;
-        animation: explain-arm-2 0.8s infinite alternate ease-in-out;
-      }
-
-      /* SMOOTH GLITCH / SHATTER EFFECT */
-      @keyframes shatter-glitch {
-        0% {
-          transform: scale(1);
-          filter: none;
-        }
-        10% {
-          transform: scale(1.02) skewX(2deg);
-          filter: drop-shadow(4px 0 rgba(255, 0, 0, 0.5))
-            drop-shadow(-4px 0 rgba(0, 255, 255, 0.5));
-        }
-        20% {
-          transform: scale(0.98) skewX(-2deg) translate(5px, 5px);
-        }
-        30% {
-          transform: scale(1.01) skewX(1deg) translate(-5px, -2px);
-          filter: drop-shadow(2px 0 rgba(255, 0, 0, 0.5))
-            drop-shadow(-2px 0 rgba(0, 255, 255, 0.5)) blur(1px);
-        }
-        40% {
-          transform: scale(1);
-          filter: none;
-        }
-        100% {
-          transform: scale(1);
-          filter: none;
-        }
-      }
-      .page-shatter {
-        animation: shatter-glitch 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)
-          forwards;
-      }
-      .page-shatter #delete-btn {
-        transform: scale(1.1) rotate(-2deg);
-        background-color: #000 !important;
-        border: 2px solid #ff3b30;
-        color: #ff3b30;
-        box-shadow: 0 0 30px rgba(255, 59, 48, 0.5);
-        transition: all 0.3s ease;
-      }
-      #delete-btn.is-purged {
-        background-color: #1a0505 !important;
-        border: 1px dashed #ff3b30 !important;
-        color: #ff3b30 !important;
-        box-shadow: none !important;
+      .dark ::-webkit-scrollbar-thumb {
+        background: hsl(var(--muted));
       }
     </style>
   </head>
   <body
-    class="bg-background text-foreground flex flex-col min-h-screen selection:bg-primary selection:text-primaryForeground overflow-x-hidden"
+    class="min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))] transition-colors duration-300 antialiased selection:bg-[hsl(var(--primary))] selection:text-[hsl(var(--primary-foreground))]"
   >
-    <header
-      class="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+    <nav
+      class="sticky top-0 z-50 w-full border-b border-[hsl(var(--border))] bg-[hsl(var(--background))]/95 backdrop-blur supports-[backdrop-filter]:bg-[hsl(var(--background))]/60"
     >
       <div
-        class="container mx-auto px-4 md:px-6 h-14 flex items-center justify-between"
+        class="container mx-auto px-4 h-14 flex items-center justify-between"
       >
-        <a
-          href="/"
-          class="flex items-center gap-2 font-bold text-lg tracking-tight"
+        <div
+          class="flex items-center gap-2 font-semibold tracking-tight text-lg"
         >
-          <div
-            class="w-6 h-6 bg-primary text-primaryForeground rounded flex items-center justify-center"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path
-                d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"
-              />
-            </svg>
-          </div>
-          WebServ<span class="text-mutedForeground font-normal">/42</span>
-        </a>
-        <nav
-          class="hidden md:flex items-center gap-6 text-sm font-medium text-mutedForeground"
-        >
-          <a href="#features" class="hover:text-foreground transition-colors"
-            >Architecture</a
-          >
-          <a
-            href="#infrastructure"
-            class="hover:text-foreground transition-colors"
-            >Terminal</a
-          >
-        </nav>
+          <i data-lucide="server" class="w-5 h-5"></i>
+          <span>WebServe 42</span>
+        </div>
+
         <div class="flex items-center gap-4">
-          <a
-            href="/upload/"
-            class="hidden md:flex items-center gap-2 text-sm font-medium text-mutedForeground hover:text-foreground transition-colors"
+          <button
+            onclick="toggleTheme()"
+            class="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--muted))] h-9 w-9 border border-[hsl(var(--border))]"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="17 8 12 3 7 8" />
-              <line x1="12" y1="3" x2="12" y2="15" />
-            </svg>
-            /upload/
-          </a>
-          <a
-            href="/delete/"
-            class="hidden md:flex items-center gap-2 text-sm font-medium text-mutedForeground hover:text-foreground transition-colors"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M3 6h18" />
-              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-            </svg>
-            /delete/
-          </a>
+            <i
+              data-lucide="sun"
+              id="theme-icon-light"
+              class="h-4 w-4 hidden"
+            ></i>
+            <i data-lucide="moon" id="theme-icon-dark" class="h-4 w-4"></i>
+            <span class="sr-only">Toggle theme</span>
+          </button>
         </div>
       </div>
-    </header>
+    </nav>
 
-    <main class="flex-1 transition-all duration-300">
-      <section
-        class="w-full py-24 md:py-32 lg:py-40 relative overflow-hidden flex items-center justify-center min-h-[85vh]"
-      >
+    <main class="container mx-auto px-4 py-12 flex flex-col items-center">
+      <div class="text-center space-y-4 mb-16 max-w-2xl mx-auto">
         <div
-          class="absolute inset-0 bg-[linear-gradient(to_right,#27272a_1px,transparent_1px),linear-gradient(to_bottom,#27272a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] -z-10 opacity-20"
-        ></div>
-        <div
-          class="absolute top-1/4 left-1/4 w-[400px] h-[400px] bg-primary rounded-full blur-[120px] animate-pulse-slow pointer-events-none -z-10"
-        ></div>
-        <div
-          class="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-blue-600 rounded-full blur-[150px] animate-pulse-slow pointer-events-none -z-10"
-          style="animation-delay: -4s"
-        ></div>
-
-        <div class="container mx-auto px-4 md:px-6 relative z-10 text-center">
-          <div class="max-w-3xl mx-auto space-y-8">
-            <div
-              id="cpp-badge"
-              class="inline-flex items-center rounded-full border border-border bg-secondary/80 backdrop-blur px-3 py-1 text-sm font-medium text-secondaryForeground shadow-sm cursor-pointer transition-all duration-300 select-none hover:bg-secondary hover:border-primary/50 group opacity-0 animate-fade-in-up"
-            >
-              <span
-                id="cpp-dot"
-                class="flex h-2 w-2 rounded-full bg-primary mr-2 animate-pulse transition-colors duration-300"
-              ></span>
-              <span id="cpp-text" class="transition-colors duration-300"
-                >C++98 Compliant • Zero Memory Leaks</span
-              >
-              <span
-                class="ml-2 text-xs opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-mutedForeground"
-                >(Click to verify)</span
-              >
-            </div>
-            <h1
-              class="text-4xl md:text-5xl lg:text-7xl font-extrabold tracking-tight leading-tight opacity-0 animate-fade-in-up delay-100"
-            >
-              A real HTTP server.<br /><span class="text-mutedForeground"
-                >Built from scratch.</span
-              >
-            </h1>
-            <p
-              class="text-lg md:text-xl text-mutedForeground max-w-2xl mx-auto opacity-0 animate-fade-in-up delay-200"
-            >
-              Handling GET, POST, and DELETE requests, parsing chunks, executing
-              CGI, and serving static files. Because relying on NGINX doesn't
-              build character.
-            </p>
-            <div
-              class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4 opacity-0 animate-fade-in-up delay-300"
-            >
-              <a
-                href="/upload/"
-                class="w-full sm:w-auto group relative inline-flex h-11 items-center justify-center rounded-md bg-primary px-8 text-sm font-medium text-primaryForeground shadow transition-all hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring overflow-hidden"
-              >
-                <div
-                  class="absolute inset-0 flex items-center justify-center bg-secondary text-secondaryForeground translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out font-bold"
-                >
-                  (Please don't segfault 🥺)
-                </div>
-                <span
-                  class="group-hover:-translate-y-full transition-transform duration-300 ease-out flex items-center gap-2"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <polyline points="17 8 12 3 7 8" />
-                    <line x1="12" y1="3" x2="12" y2="15" />
-                  </svg>
-                  Test /upload/
-                </span>
-              </a>
-              <a
-                href="/delete/"
-                id="delete-btn"
-                class="w-full sm:w-auto group relative inline-flex h-11 items-center justify-center rounded-md bg-destructive px-8 text-sm font-medium text-destructiveForeground shadow transition-all hover:bg-destructive/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring overflow-hidden"
-              >
-                <div
-                  class="absolute inset-0 flex items-center justify-center bg-secondary text-secondaryForeground translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out font-bold"
-                >
-                  (rm -rf /* 😱)
-                </div>
-                <span
-                  class="group-hover:-translate-y-full transition-transform duration-300 ease-out flex items-center gap-2"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="M3 6h18" />
-                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                  </svg>
-                  Test /delete/
-                </span>
-              </a>
-            </div>
-          </div>
+          class="inline-flex items-center rounded-full border border-[hsl(var(--border))] px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 text-[hsl(var(--foreground))] bg-[hsl(var(--muted))] mb-2"
+        >
+          C++98 Orthodox Canonical Form
         </div>
-      </section>
+        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
+          Web Server HTTP Engine
+        </h1>
+        <p class="text-[hsl(var(--muted-foreground))] text-lg">
+          A fully non-blocking, multiplexed web server built from scratch.
+          Upload files, manage data, and execute CGI scripts .
+        </p>
+      </div>
 
+      <!-- Dashboard Grid -->
       <div
-        class="w-full border-y border-border bg-secondary/20 overflow-hidden py-3 relative flex items-center"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-7xl"
       >
+        <!-- BLOCK 1: File Upload -->
         <div
-          class="absolute inset-y-0 left-0 w-16 md:w-32 bg-gradient-to-r from-background to-transparent z-10"
-        ></div>
-        <div
-          class="absolute inset-y-0 right-0 w-16 md:w-32 bg-gradient-to-l from-background to-transparent z-10"
-        ></div>
-        <div class="flex w-[200%] animate-marquee">
-          <div
-            class="flex w-1/2 justify-around items-center gap-8 px-4 text-sm font-mono text-mutedForeground"
-          >
-            <span class="flex items-center gap-2"
-              ><div class="w-1.5 h-1.5 rounded-full bg-primary/50"></div>
-              HTTP/1.1</span
+          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-sm flex flex-col"
+        >
+          <div class="flex flex-col space-y-1.5 p-6 pb-4">
+            <h3
+              class="font-semibold leading-none tracking-tight flex items-center gap-2"
             >
-            <span class="flex items-center gap-2"
-              ><div class="w-1.5 h-1.5 rounded-full bg-primary/50"></div>
-              GET</span
-            >
-            <span class="flex items-center gap-2"
-              ><div class="w-1.5 h-1.5 rounded-full bg-primary/50"></div>
-              POST</span
-            >
-            <span class="flex items-center gap-2"
-              ><div class="w-1.5 h-1.5 rounded-full bg-primary/50"></div>
-              DELETE</span
-            >
-            <span class="flex items-center gap-2"
-              ><div class="w-1.5 h-1.5 rounded-full bg-primary/50"></div>
-              Chunked Transfer</span
-            >
-            <span class="flex items-center gap-2"
-              ><div class="w-1.5 h-1.5 rounded-full bg-primary/50"></div>
-              epoll()</span
-            >
-            <span class="flex items-center gap-2"
-              ><div class="w-1.5 h-1.5 rounded-full bg-primary/50"></div>
-              CGI Execution</span
-            >
-            <span class="flex items-center gap-2"
-              ><div class="w-1.5 h-1.5 rounded-full bg-primary/50"></div>
-              RFC 7230</span
-            >
+              <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+              Upload File
+            </h3>
+            <p class="text-sm text-[hsl(var(--muted-foreground))]">
+              Access the dedicated file upload interface.
+            </p>
           </div>
+          <div class="p-6 pt-0 flex-1 flex flex-col justify-end">
+            <a
+              href="/upload/index.html"
+              class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90 h-10 px-4 py-2 w-full gap-2"
+            >
+              Open Upload Page <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- BLOCK 2: CGI Execution -->
+        <div
+          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-sm flex flex-col"
+        >
+          <div class="flex flex-col space-y-1.5 p-6 pb-4">
+            <h3
+              class="font-semibold leading-none tracking-tight flex items-center gap-2"
+            >
+              <i data-lucide="terminal-square" class="w-4 h-4"></i>
+              CGI Execution
+            </h3>
+            <p class="text-sm text-[hsl(var(--muted-foreground))]">
+              Access the dynamic PHP/Python script environment.
+            </p>
+          </div>
+          <div class="p-6 pt-0 flex-1 flex flex-col justify-end">
+            <a
+              href="/cgi/index.php"
+              class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90 h-10 px-4 py-2 w-full gap-2"
+            >
+              Open CGI Page <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- BLOCK 3: File Deletion -->
+        <div
+          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-sm flex flex-col"
+        >
+          <div class="flex flex-col space-y-1.5 p-6 pb-4">
+            <h3
+              class="font-semibold leading-none tracking-tight flex items-center gap-2 text-red-500"
+            >
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+              Delete Resource
+            </h3>
+            <p class="text-sm text-[hsl(var(--muted-foreground))]">
+              Access the file deletion and management interface.
+            </p>
+          </div>
+          <div class="p-6 pt-0 flex-1 flex flex-col justify-end">
+            <a
+              href="/delete/index.html"
+              class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors border border-red-500 bg-transparent text-red-500 hover:bg-red-500 hover:text-white h-10 px-4 py-2 w-full gap-2"
+            >
+              Open Delete Page <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- BLOCK 4: Directory Indexing (/empty/) -->
+        <div
+          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-sm flex flex-col"
+        >
+          <div class="flex flex-col space-y-1.5 p-6 pb-4">
+            <h3
+              class="font-semibold leading-none tracking-tight flex items-center gap-2"
+            >
+              <i data-lucide="folder-tree" class="w-4 h-4"></i>
+              Directory Indexing
+            </h3>
+            <p class="text-sm text-[hsl(var(--muted-foreground))]">
+              Test the C++
+              <code
+                class="bg-[hsl(var(--muted))] border border-[hsl(var(--border))] px-1 rounded text-xs"
+                >autoindex on;</code
+              >
+              directory listing feature.
+            </p>
+          </div>
+          <div class="p-6 pt-0 flex-1 flex flex-col justify-end">
+            <a
+              href="/empty/"
+              class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90 h-10 px-4 py-2 w-full gap-2"
+            >
+              Browse /empty/ <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- BLOCK 5: Session & Cookie Info -->
+        <div
+          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-sm flex flex-col md:col-span-2 lg:col-span-4"
+        >
           <div
-            class="flex w-1/2 justify-around items-center gap-8 px-4 text-sm font-mono text-mutedForeground"
+            class="flex flex-col space-y-1.5 p-6 pb-4 border-b border-[hsl(var(--border))]"
           >
-            <span class="flex items-center gap-2"
-              ><div class="w-1.5 h-1.5 rounded-full bg-primary/50"></div>
-              HTTP/1.1</span
+            <h3
+              class="font-semibold leading-none tracking-tight flex items-center gap-2"
             >
-            <span class="flex items-center gap-2"
-              ><div class="w-1.5 h-1.5 rounded-full bg-primary/50"></div>
-              GET</span
+              <i data-lucide="cookie" class="w-4 h-4"></i>
+              Session & Cookie Management (Bonus)
+            </h3>
+          </div>
+          <div class="p-6 bg-[hsl(var(--muted))]/30 flex flex-col gap-4">
+            <div
+              class="flex flex-col md:flex-row gap-6 justify-between items-start md:items-center"
             >
-            <span class="flex items-center gap-2"
-              ><div class="w-1.5 h-1.5 rounded-full bg-primary/50"></div>
-              POST</span
-            >
-            <span class="flex items-center gap-2"
-              ><div class="w-1.5 h-1.5 rounded-full bg-primary/50"></div>
-              DELETE</span
-            >
-            <span class="flex items-center gap-2"
-              ><div class="w-1.5 h-1.5 rounded-full bg-primary/50"></div>
-              Chunked Transfer</span
-            >
-            <span class="flex items-center gap-2"
-              ><div class="w-1.5 h-1.5 rounded-full bg-primary/50"></div>
-              epoll()</span
-            >
-            <span class="flex items-center gap-2"
-              ><div class="w-1.5 h-1.5 rounded-full bg-primary/50"></div>
-              CGI Execution</span
-            >
-            <span class="flex items-center gap-2"
-              ><div class="w-1.5 h-1.5 rounded-full bg-primary/50"></div>
-              RFC 7230</span
-            >
+              <div class="space-y-3 flex-1">
+                <p class="text-sm font-medium leading-none">
+                  Active Browser Cookies
+                </p>
+                <div
+                  class="flex flex-col gap-2 font-mono text-sm"
+                  id="cookie-display"
+                >
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-
-      <section id="features" class="w-full py-20 md:py-32">
-        <div class="container mx-auto px-4 md:px-6">
-          <div
-            class="flex flex-col items-center justify-center space-y-4 text-center mb-16"
-          >
-            <h2 class="text-3xl md:text-4xl font-bold tracking-tight">
-              Core Architecture
-            </h2>
-            <p class="text-mutedForeground max-w-[600px] md:text-lg">
-              Strict adherence to RFC 7230-7235. No external libraries allowed.
-            </p>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div
-              class="flex flex-col p-6 bg-card/80 backdrop-blur rounded-xl border border-border shadow-sm transition-all duration-300 relative group overflow-hidden"
-            >
-              <div
-                class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-              ></div>
-              <div
-                class="w-10 h-10 rounded bg-secondary flex items-center justify-center mb-4 border border-border relative z-10"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="text-primary"
-                >
-                  <path
-                    d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
-                  />
-                </svg>
-              </div>
-              <h3 class="text-lg font-semibold mb-2 relative z-10">
-                Non-blocking I/O
-              </h3>
-              <p class="text-mutedForeground text-sm flex-1 relative z-10">
-                Engineered using <code>epoll()</code> to handle thousands of
-                concurrent client connections over a single thread seamlessly.
-              </p>
-            </div>
-            <div
-              class="flex flex-col p-6 bg-card/80 backdrop-blur rounded-xl border border-border shadow-sm transition-all duration-300 relative group overflow-hidden"
-            >
-              <div
-                class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-              ></div>
-              <div
-                class="w-10 h-10 rounded bg-secondary flex items-center justify-center mb-4 border border-border relative z-10"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="text-primary"
-                >
-                  <path d="m18 16 4-4-4-4" />
-                  <path d="m6 8-4 4 4 4" />
-                  <path d="m14.5 4-5 16" />
-                </svg>
-              </div>
-              <h3 class="text-lg font-semibold mb-2 relative z-10">
-                CGI Execution
-              </h3>
-              <p class="text-mutedForeground text-sm flex-1 relative z-10">
-                Full Support for Common Gateway Interface. Need to run a PHP
-                script or a Python backend? We dynamically fork and pipe.
-              </p>
-            </div>
-            <div
-              class="flex flex-col p-6 bg-card/80 backdrop-blur rounded-xl border border-border shadow-sm transition-all duration-300 relative group overflow-hidden"
-            >
-              <div
-                class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-              ></div>
-              <div
-                class="w-10 h-10 rounded bg-secondary flex items-center justify-center mb-4 border border-border relative z-10"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="text-primary"
-                >
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                  <line x1="3" y1="9" x2="21" y2="9" />
-                  <line x1="9" y1="21" x2="9" y2="9" />
-                </svg>
-              </div>
-              <h3 class="text-lg font-semibold mb-2 relative z-10">
-                NGINX-like Config
-              </h3>
-              <p class="text-mutedForeground text-sm flex-1 relative z-10">
-                Custom parser for server blocks, routing rules, default error
-                pages, max body sizes, and directory listings.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="infrastructure"
-        class="w-full py-20 md:py-32 border-t border-border relative overflow-hidden"
-      >
-        <div
-          class="absolute top-1/2 right-0 w-[400px] h-[400px] bg-primary/10 rounded-full blur-[100px] -translate-y-1/2 pointer-events-none -z-10"
-        ></div>
-        <div class="container mx-auto px-4 md:px-6">
-          <div class="grid lg:grid-cols-2 gap-12 items-center">
-            <div class="space-y-6">
-              <h2 class="text-3xl md:text-4xl font-bold tracking-tight">
-                Compile & Run.
-              </h2>
-              <p class="text-mutedForeground md:text-lg">
-                Forget massive Docker images or automated CI/CD. This is
-                bare-metal C++. A simple Makefile is all that stands between you
-                and routing packets.
-              </p>
-              <ul class="space-y-3">
-                <li class="flex items-center gap-3 text-sm text-foreground">
-                  <svg
-                    class="w-5 h-5 text-mutedForeground"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M5 13l4 4L19 7"
-                    ></path>
-                  </svg>
-                  Compiles with
-                  <code class="bg-secondary px-1 py-0.5 rounded text-xs ml-1"
-                    >-Wall -Wextra -Werror</code
-                  >
-                </li>
-                <li class="flex items-center gap-3 text-sm text-foreground">
-                  <svg
-                    class="w-5 h-5 text-mutedForeground"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M5 13l4 4L19 7"
-                    ></path>
-                  </svg>
-                  Passes Valgrind with zero leaks possible
-                </li>
-                <li class="flex items-center gap-3 text-sm text-foreground">
-                  <svg
-                    class="w-5 h-5 text-mutedForeground"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M5 13l4 4L19 7"
-                    ></path>
-                  </svg>
-                  Resilient to stress tests (Siege, wrk)
-                </li>
-              </ul>
-            </div>
-            <!-- Mock Terminal -->
-            <div
-              id="terminal-container"
-              class="rounded-lg bg-card border border-border shadow-sm overflow-hidden transform transition-all duration-700 hover:shadow-[0_0_40px_rgba(0,122,255,0.15)] z-20 relative"
-            >
-              <div
-                class="flex items-center px-4 py-3 bg-secondary/50 border-b border-border"
-              >
-                <div class="flex space-x-2">
-                  <div
-                    class="w-3 h-3 rounded-full bg-red-500/80 cursor-pointer"
-                  ></div>
-                  <div
-                    class="w-3 h-3 rounded-full bg-yellow-500/80 cursor-pointer"
-                  ></div>
-                  <div
-                    class="w-3 h-3 rounded-full bg-green-500/80 cursor-pointer"
-                  ></div>
-                </div>
-                <div class="ml-4 text-xs text-mutedForeground font-mono">
-                  ~/42_webserv
-                </div>
-              </div>
-              <div
-                class="p-6 font-mono text-sm leading-relaxed text-foreground overflow-x-auto min-h-[280px]"
-              >
-                <div id="terminal-lines" class="space-y-1">
-                  <p
-                    class="text-mutedForeground term-cursor"
-                    id="active-term-line"
-                  >
-                    $
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
     </main>
 
-    <footer class="w-full py-8 md:py-12 border-t border-border bg-card">
-      <div
-        class="container mx-auto px-4 md:px-6 flex flex-col md:flex-row justify-between items-center gap-4"
-      >
-        <div
-          class="flex items-center gap-2 font-semibold text-foreground text-sm"
-        >
-          WebServ Project • 42 Network
-        </div>
-        <p class="text-sm text-mutedForeground">
-          Created to suffer. Built to scale (eventually).
-        </p>
-        <div class="flex gap-4 text-sm text-mutedForeground">
-          <a href="#" class="hover:text-foreground transition-colors"
-            >Norminette</a
-          >
-          <a href="#" class="hover:text-foreground transition-colors"
-            >Intranet</a
-          >
-        </div>
-      </div>
-    </footer>
-
-    <!-- Floating Interactive Element -->
-    <div
-      id="bots-container"
-      class="fixed inset-0 pointer-events-none z-[100] overflow-hidden"
-    ></div>
-
     <script>
-      // --- 1. Funny C++98 Badge Easter Egg ---
-      const badge = document.getElementById("cpp-badge");
-      const badgeText = document.getElementById("cpp-text");
-      const badgeDot = document.getElementById("cpp-dot");
-      const verifyText = badge.querySelector(".text-xs");
-      let isSegfaulting = false;
+      // Initialize Lucide Icons
+      lucide.createIcons();
 
-      badge.addEventListener("click", () => {
-        if (isSegfaulting) return;
-        isSegfaulting = true;
-        verifyText.style.display = "none";
-        badgeDot.classList.remove("bg-primary", "animate-pulse");
-        badgeDot.classList.add("bg-yellow-500");
-        badgeText.textContent = "Running Valgrind...";
-        badge.classList.remove("hover:border-primary/50");
+      function updateCookieDisplay() {
+        const display = document.getElementById("cookie-display");
+        if (!display) return;
 
-        setTimeout(() => {
-          badge.classList.add(
-            "animate-shake",
-            "border-destructive",
-            "bg-destructive/10",
-          );
-          badgeDot.classList.replace("bg-yellow-500", "bg-destructive");
-          badgeText.classList.add("text-destructive");
-          badgeText.textContent = "Segmentation fault (core dumped)";
+        // Read and parse all cookies
+        const cookies = document.cookie.split(";");
+        let themeVal = "none";
+        let sessionVal = "none";
 
-          setTimeout(() => {
-            badge.classList.remove(
-              "animate-shake",
-              "border-destructive",
-              "bg-destructive/10",
-            );
-            badgeText.classList.remove("text-destructive");
-            badgeDot.classList.replace("bg-destructive", "bg-primary");
-            badgeDot.classList.add("animate-pulse");
-            badgeText.textContent = "C++98 Compliant • Zero Memory Leaks";
-            badge.classList.add("hover:border-primary/50");
+        cookies.forEach((c) => {
+          const trimmed = c.trim();
+          if (trimmed.startsWith("theme=")) themeVal = trimmed.substring(6);
+          if (trimmed.startsWith("session_id="))
+            sessionVal = trimmed.substring(11);
+        });
 
-            setTimeout(() => {
-              verifyText.style.display = "";
-              isSegfaulting = false;
-            }, 300);
-          }, 2500);
-        }, 1200);
-      });
-
-      // --- 2. Smooth Terminal Typing Animation ---
-      const terminalSequence = [
-        { text: "$ make", delay: 500, class: "" },
-        {
-          text: "c++ -Wall -Wextra -Werror -std=c++98 -c src/main.cpp -o obj/main.o",
-          delay: 300,
-          class: "text-mutedForeground",
-        },
-        {
-          text: "c++ -Wall -Wextra -Werror -std=c++98 -c src/Server.cpp -o obj/Server.o",
-          delay: 300,
-          class: "text-mutedForeground",
-        },
-        {
-          text: "c++ -Wall -Wextra -Werror -std=c++98 -o webserv ... Done",
-          delay: 600,
-          class: "text-mutedForeground",
-        },
-        { text: "$ ./webserv conf/default.conf", delay: 800, class: "mt-4" },
-        {
-          text: "[INFO] Parsing conf/default.conf...",
-          delay: 400,
-          class: "text-mutedForeground",
-        },
-        {
-          text: "[INFO] Initializing socket on port 8080...",
-          delay: 300,
-          class: "text-mutedForeground",
-        },
-        {
-          text: "[INFO] Binding and setting to non-blocking...",
-          delay: 500,
-          class: "text-mutedForeground",
-        },
-        {
-          text: "✓ Server listening on 0.0.0.0:8080",
-          delay: 200,
-          class: "text-primary font-bold mt-2",
-        },
-        {
-          text: "Waiting for connections...",
-          delay: 0,
-          class: "text-mutedForeground animate-pulse mt-1",
-        },
-      ];
-
-      const terminalContainer = document.getElementById("terminal-container");
-      const terminalLinesContainer = document.getElementById("terminal-lines");
-      let terminalAnimated = false;
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (entries[0].isIntersecting && !terminalAnimated) {
-            terminalAnimated = true;
-            playTerminalAnimation();
-          }
-        },
-        { threshold: 0.5 },
-      );
-      observer.observe(terminalContainer);
-
-      async function playTerminalAnimation() {
-        terminalLinesContainer.innerHTML = "";
-        for (let i = 0; i < terminalSequence.length; i++) {
-          const step = terminalSequence[i];
-          const p = document.createElement("p");
-          p.className = step.class;
-          if (step.text.startsWith("$")) {
-            p.innerHTML = `<span class="text-mutedForeground">$</span> `;
-            p.classList.add("term-cursor");
-            terminalLinesContainer.appendChild(p);
-            const command = step.text.substring(2);
-            for (let char of command) {
-              await new Promise((r) => setTimeout(r, Math.random() * 50 + 30));
-              p.innerHTML = `<span class="text-mutedForeground">$</span> ${command.substring(0, p.textContent.length - 1 + 1)}`;
-            }
-            p.classList.remove("term-cursor");
-            await new Promise((r) => setTimeout(r, 200));
-          } else {
-            p.innerHTML = step.text;
-            terminalLinesContainer.appendChild(p);
-          }
-          await new Promise((r) => setTimeout(r, step.delay));
-        }
+        // Update the UI
+        display.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-1 rounded bg-[hsl(var(--background))] border border-[hsl(var(--border))] text-[hsl(var(--foreground))] font-semibold">theme</span>
+                    <span class="${themeVal === "none" ? "text-[hsl(var(--muted-foreground))]" : "text-[hsl(var(--primary))]"}">${themeVal}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-1 rounded bg-[hsl(var(--background))] border border-[hsl(var(--border))] text-[hsl(var(--foreground))] font-semibold">session_id</span>
+                    <span class="${sessionVal === "none" ? "text-[hsl(var(--muted-foreground))]" : "text-[hsl(var(--primary))]"}">${sessionVal}</span>
+                </div>
+            `;
       }
 
-      // --- 4. The Single Smart Bot Logic ---
-      const botsContainer = document.getElementById("bots-container");
+      function toggleTheme() {
+        const html = document.documentElement;
+        const isDark = html.classList.contains("dark");
+        const newTheme = isDark ? "light" : "dark";
 
-      const normalPhrases = [
-        { text: "epoll()", emotion: "emotion-happy" },
-        { text: "200 OK", emotion: "emotion-happy" },
-        { text: "Parsing...", emotion: "focused" },
-        { text: "CGI fork()", emotion: "emotion-surprised" },
-        { text: "Chunked...", emotion: "" },
-        { text: "Sockets!", emotion: "emotion-happy" },
-      ];
-
-      const panicPhrases = [
-        "Get out!",
-        "Shoo!",
-        "Leave!",
-        "Back off!",
-        "403 Forbidden!",
-      ];
-
-      const BOT_TEMPLATE = `
-        <div class="speech-bubble absolute bottom-full mb-3 left-1/2 -translate-x-1/2 bg-secondary text-foreground text-xs md:text-sm font-medium px-4 py-3 rounded-xl opacity-0 transition-opacity duration-300 w-max max-w-[280px] md:max-w-[320px] text-center border border-border shadow-2xl z-[999] pointer-events-none">
-          <span class="speech-text leading-snug"></span>
-          <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-t-[10px] border-t-border"></div>
-          <div class="absolute -bottom-[6px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[8px] border-t-secondary"></div>
-        </div>
-        <div class="panic-bubble absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-destructive text-destructiveForeground text-[11px] font-bold px-3 py-1.5 rounded-md opacity-0 transition-opacity duration-300 w-max whitespace-nowrap shadow-[0_0_15px_rgba(255,59,48,0.5)] z-[999] pointer-events-none">
-          <span class="panic-text-node">Segfault!</span>
-          <div class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[5px] border-t-destructive"></div>
-        </div>
-
-        <!-- The Falling ZIP File for the Upload Animation -->
-        <div class="upload-box absolute left-1/2 w-16 h-16 md:w-20 md:h-20 bg-amber-500 rounded-xl shadow-[0_0_20px_rgba(245,158,11,0.5)] flex flex-col items-center justify-center border-4 border-amber-700 text-white z-[1000] pointer-events-none opacity-0" style="bottom: 800px; transform: translateX(-50%);">
-            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mb-1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span class="font-black text-lg md:text-xl leading-none">1GB</span>
-        </div>
-
-        <svg viewBox="0 0 100 100" class="bot-svg w-full h-full drop-shadow-[0_0_15px_rgba(0,122,255,0.2)] overflow-visible transition-transform duration-100 pointer-events-none">
-          <!-- Frame: Idle -->
-          <g class="char-frame frame-idle active">
-            <path d="M50,40 Q50,50 50,60" class="arm-back" />
-            <path d="M50,65 Q45,80 45,95" class="leg-back" />
-            <g transform="translate(0, 0)">
-              <line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-              <circle cx="50" cy="0" r="2" fill="#007AFF" />
-              <path d="M50,34 L50,65" class="torso" />
-              <rect x="35" y="10" width="30" height="24" rx="4" class="head-box" />
-              <rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" />
-              <path class="eye-left" d="M 43 22 Q 45 22 47 22" />
-              <path class="eye-right" d="M 53 22 Q 55 22 57 22" />
-            </g>
-            <path d="M50,65 Q55,80 55,95" class="leg-front" />
-            <path d="M50,40 Q50,50 50,60" class="arm-front" />
-          </g>
-          <!-- Frame: Walk 1 -->
-          <g class="char-frame frame-walk-1">
-            <path d="M50,40 Q60,50 65,60" class="arm-back" />
-            <path d="M50,65 Q45,75 35,85" class="leg-back" />
-            <g transform="translate(0, 0)"><line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" /><circle cx="50" cy="0" r="2" fill="#007AFF" /><path d="M50,34 L50,65" class="torso" /><rect x="35" y="10" width="30" height="24" rx="4" class="head-box" /><rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" /><path class="eye-left" d="M 43 22 Q 45 22 47 22" /><path class="eye-right" d="M 53 22 Q 55 22 57 22" /></g>
-            <path d="M50,65 Q60,80 65,95" class="leg-front" />
-            <path d="M50,40 Q40,50 35,60" class="arm-front" />
-          </g>
-          <!-- Frame: Walk 2 -->
-          <g class="char-frame frame-walk-2">
-            <path d="M50,40 Q55,50 55,60" class="arm-back" />
-            <path d="M50,65 Q50,75 45,85" class="leg-back" />
-            <g transform="translate(0, -2)"><line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" /><circle cx="50" cy="0" r="2" fill="#007AFF" /><path d="M50,34 L50,65" class="torso" /><rect x="35" y="10" width="30" height="24" rx="4" class="head-box" /><rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" /><path class="eye-left" d="M 43 22 Q 45 22 47 22" /><path class="eye-right" d="M 53 22 Q 55 22 57 22" /></g>
-            <path d="M50,65 Q55,80 55,95" class="leg-front" />
-            <path d="M50,40 Q45,50 45,60" class="arm-front" />
-          </g>
-          <!-- Frame: Walk 3 -->
-          <g class="char-frame frame-walk-3">
-            <path d="M50,40 Q50,50 50,60" class="arm-back" />
-            <path d="M50,65 Q55,75 55,80" class="leg-back" />
-            <g transform="translate(0, -4)"><line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" /><circle cx="50" cy="0" r="2" fill="#007AFF" /><path d="M50,34 L50,65" class="torso" /><rect x="35" y="10" width="30" height="24" rx="4" class="head-box" /><rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" /><path class="eye-left" d="M 43 22 Q 45 22 47 22" /><path class="eye-right" d="M 53 22 Q 55 22 57 22" /></g>
-            <path d="M50,65 Q50,80 50,95" class="leg-front" />
-            <path d="M50,40 Q50,50 50,60" class="arm-front" />
-          </g>
-          <!-- Frame: Walk 4 -->
-          <g class="char-frame frame-walk-4">
-            <path d="M50,40 Q45,50 45,60" class="arm-back" />
-            <path d="M50,65 Q60,80 65,95" class="leg-back" />
-            <g transform="translate(0, -2)"><line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" /><circle cx="50" cy="0" r="2" fill="#007AFF" /><path d="M50,34 L50,65" class="torso" /><rect x="35" y="10" width="30" height="24" rx="4" class="head-box" /><rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" /><path class="eye-left" d="M 43 22 Q 45 22 47 22" /><path class="eye-right" d="M 53 22 Q 55 22 57 22" /></g>
-            <path d="M50,65 Q45,80 45,95" class="leg-front" />
-            <path d="M50,40 Q55,50 55,60" class="arm-front" />
-          </g>
-          <!-- Frame: Walk 5 -->
-          <g class="char-frame frame-walk-5">
-            <path d="M50,40 Q35,50 35,60" class="arm-back" />
-            <path d="M50,65 Q55,80 55,95" class="leg-back" />
-            <g transform="translate(0, 0)"><line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" /><circle cx="50" cy="0" r="2" fill="#007AFF" /><path d="M50,34 L50,65" class="torso" /><rect x="35" y="10" width="30" height="24" rx="4" class="head-box" /><rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" /><path class="eye-left" d="M 43 22 Q 45 22 47 22" /><path class="eye-right" d="M 53 22 Q 55 22 57 22" /></g>
-            <path d="M50,65 Q40,80 35,95" class="leg-front" />
-            <path d="M50,40 Q65,50 65,60" class="arm-front" />
-          </g>
-          <!-- Frame: Walk 6 -->
-          <g class="char-frame frame-walk-6">
-            <path d="M50,40 Q45,50 45,60" class="arm-back" />
-            <path d="M50,65 Q50,80 50,95" class="leg-back" />
-            <g transform="translate(0, -2)"><line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" /><circle cx="50" cy="0" r="2" fill="#007AFF" /><path d="M50,34 L50,65" class="torso" /><rect x="35" y="10" width="30" height="24" rx="4" class="head-box" /><rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" /><path class="eye-left" d="M 43 22 Q 45 22 47 22" /><path class="eye-right" d="M 53 22 Q 55 22 57 22" /></g>
-            <path d="M50,65 Q45,75 35,85" class="leg-front" />
-            <path d="M50,40 Q55,50 55,60" class="arm-front" />
-          </g>
-          <!-- Frame: Walk 7 -->
-          <g class="char-frame frame-walk-7">
-            <path d="M50,40 Q50,50 50,60" class="arm-back" />
-            <path d="M50,65 Q45,80 45,95" class="leg-back" />
-            <g transform="translate(0, -4)"><line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" /><circle cx="50" cy="0" r="2" fill="#007AFF" /><path d="M50,34 L50,65" class="torso" /><rect x="35" y="10" width="30" height="24" rx="4" class="head-box" /><rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" /><path class="eye-left" d="M 43 22 Q 45 22 47 22" /><path class="eye-right" d="M 53 22 Q 55 22 57 22" /></g>
-            <path d="M50,65 Q50,75 45,85" class="leg-front" />
-            <path d="M50,40 Q50,50 50,60" class="arm-front" />
-          </g>
-          <!-- Frame: Walk 8 -->
-          <g class="char-frame frame-walk-8">
-            <path d="M50,40 Q55,50 55,60" class="arm-back" />
-            <path d="M50,65 Q40,80 35,95" class="leg-back" />
-            <g transform="translate(0, -2)"><line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" /><circle cx="50" cy="0" r="2" fill="#007AFF" /><path d="M50,34 L50,65" class="torso" /><rect x="35" y="10" width="30" height="24" rx="4" class="head-box" /><rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" /><path class="eye-left" d="M 43 22 Q 45 22 47 22" /><path class="eye-right" d="M 53 22 Q 55 22 57 22" /></g>
-            <path d="M50,65 Q55,75 55,80" class="leg-front" />
-            <path d="M50,40 Q45,50 45,60" class="arm-front" />
-          </g>
-          <!-- Frame: Panic -->
-          <g class="char-frame frame-panic">
-            <path d="M50,40 Q40,30 35,20" class="arm-back" />
-            <path d="M50,65 Q40,75 35,90" class="leg-back" />
-            <g transform="translate(0, 5)"><line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" /><circle cx="50" cy="0" r="2" fill="#ff3b30" /><path d="M50,34 L50,65" class="torso" /><rect x="35" y="10" width="30" height="24" rx="4" class="head-box" /><rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" /><path class="eye-left" d="M 43 22 Q 45 22 47 22" /><path class="eye-right" d="M 53 22 Q 55 22 57 22" /></g>
-            <path d="M50,65 Q60,75 65,90" class="leg-front" />
-            <path d="M50,40 Q60,30 65,20" class="arm-front" />
-          </g>
-
-          <!-- ANIME SHOOTING FRAMES - HORIZONTALLY CENTERED AT Y=40 -->
-          <!-- Charge 1 -->
-          <g class="char-frame frame-charge-1">
-            <g transform="translate(-2, 1)">
-              <path d="M50,40 Q35,50 25,50" class="arm-back" />
-              <path d="M50,65 Q40,80 35,95" class="leg-back" />
-              <line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-              <circle cx="50" cy="0" r="2" fill="#ff3b30" />
-              <path d="M50,34 L50,65" class="torso" />
-              <rect x="35" y="10" width="30" height="24" rx="4" class="head-box" />
-              <rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" />
-              <path class="eye-left" d="M 43 22 Q 45 20 47 22" stroke="#00ffcc" stroke-width="3" fill="none"/>
-              <path class="eye-right" d="M 53 22 Q 55 20 57 22" stroke="#00ffcc" stroke-width="3" fill="none"/>
-              <path d="M50,65 Q60,80 65,95" class="leg-front" />
-              <path d="M50,40 Q35,45 25,50" class="arm-front" />
-            </g>
-            <circle cx="23" cy="51" r="4" fill="#ff3b30" opacity="0.8" />
-          </g>
-          <!-- Charge 2 -->
-          <g class="char-frame frame-charge-2">
-            <g transform="translate(-5, 2)">
-              <path d="M50,40 Q30,55 15,55" class="arm-back" />
-              <path d="M50,65 Q35,80 30,95" class="leg-back" />
-              <line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-              <circle cx="50" cy="0" r="2" fill="#ff3b30" />
-              <path d="M50,34 L50,65" class="torso" />
-              <rect x="35" y="10" width="30" height="24" rx="4" class="head-box" />
-              <rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" />
-              <path class="eye-left" d="M 42 20 Q 45 21 47 23" stroke="#00ffcc" stroke-width="4" fill="none"/>
-              <path class="eye-right" d="M 53 23 Q 55 21 58 20" stroke="#00ffcc" stroke-width="4" fill="none"/>
-              <path d="M50,65 Q65,80 70,95" class="leg-front" />
-              <path d="M50,40 Q30,50 15,55" class="arm-front" />
-            </g>
-            <circle cx="10" cy="57" r="12" fill="#ff3b30" opacity="0.9" class="animate-pulse">
-                <animate attributeName="r" values="8;16;12" dur="0.2s" repeatCount="indefinite" />
-            </circle>
-          </g>
-          <!-- Anticipation -->
-          <g class="char-frame frame-shoot-anticipation">
-            <g transform="translate(5, 5)">
-              <path d="M50,40 Q65,45 80,45" class="arm-back" />
-              <path d="M50,65 Q40,85 35,95" class="leg-back" />
-              <line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-              <circle cx="50" cy="0" r="2" fill="#ffffff" />
-              <path d="M50,34 L50,65" class="torso" />
-              <rect x="35" y="10" width="30" height="24" rx="4" class="head-box" />
-              <rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" />
-              <path class="eye-left" d="M 42 22 Q 45 10 48 22" stroke="#ffffff" stroke-width="5" fill="none"/>
-              <path class="eye-right" d="M 52 22 Q 55 10 58 22" stroke="#ffffff" stroke-width="5" fill="none"/>
-              <path d="M50,65 Q65,85 75,95" class="leg-front" />
-              <path d="M50,40 Q65,50 80,45" class="arm-front" />
-            </g>
-            <circle cx="85" cy="50" r="10" fill="#ffffff" />
-          </g>
-          <!-- Shoot 1 -->
-          <g class="char-frame frame-shoot-1">
-            <g transform="translate(10, 0)">
-              <path d="M50,40 Q70,40 90,40" class="arm-back" />
-              <path d="M50,65 Q35,80 25,95" class="leg-back" />
-              <line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-              <circle cx="50" cy="0" r="2" fill="#ff3b30" />
-              <path d="M50,34 L50,65" class="torso" />
-              <rect x="35" y="10" width="30" height="24" rx="4" class="head-box" />
-              <rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" />
-              <path class="eye-left" d="M 42 22 Q 45 10 48 22" stroke="#ff3b30" stroke-width="4" fill="none"/>
-              <path class="eye-right" d="M 52 22 Q 55 10 58 22" stroke="#ff3b30" stroke-width="4" fill="none"/>
-              <path d="M50,65 Q55,80 60,95" class="leg-front" />
-              <path d="M50,40 Q70,40 90,40" class="arm-front" />
-            </g>
-            <path d="M 100 35 L 800 35 L 800 45 L 100 45 Z" fill="#ff3b30" opacity="0.6" />
-            <path d="M 100 38 L 800 38 L 800 42 L 100 42 Z" fill="#ffffff" />
-            <ellipse cx="130" cy="40" rx="8" ry="20" fill="none" stroke="#ffffff" stroke-width="3" />
-            <ellipse cx="170" cy="40" rx="12" ry="30" fill="none" stroke="#ff3b30" stroke-width="4" opacity="0.8" />
-          </g>
-          <!-- Shoot 2 -->
-          <g class="char-frame frame-shoot-2">
-            <g transform="translate(12, 1)">
-              <path d="M50,40 Q70,38 90,38" class="arm-back" />
-              <path d="M50,65 Q30,80 20,95" class="leg-back" />
-              <line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-              <circle cx="50" cy="0" r="2" fill="#ff3b30" />
-              <path d="M50,34 L50,65" class="torso" />
-              <rect x="35" y="10" width="30" height="24" rx="4" class="head-box" />
-              <rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" />
-              <path class="eye-left" d="M 42 22 Q 45 10 48 22" stroke="#ff3b30" stroke-width="4" fill="none"/>
-              <path class="eye-right" d="M 52 22 Q 55 10 58 22" stroke="#ff3b30" stroke-width="4" fill="none"/>
-              <path d="M50,65 Q50,80 55,95" class="leg-front" />
-              <path d="M50,40 Q70,42 90,42" class="arm-front" />
-            </g>
-            <path d="M 102 20 L 800 20 L 800 60 L 102 60 Z" fill="#ff3b30" opacity="0.8" />
-            <path d="M 102 30 L 800 30 L 800 50 L 102 50 Z" fill="#ffffff" />
-            <ellipse cx="152" cy="40" rx="15" ry="35" fill="none" stroke="#ffffff" stroke-width="4" />
-            <ellipse cx="232" cy="40" rx="20" ry="45" fill="none" stroke="#ff3b30" stroke-width="5" opacity="0.9" />
-          </g>
-          <!-- Shoot 3 -->
-          <g class="char-frame frame-shoot-3">
-            <g transform="translate(8, -1)">
-              <path d="M50,40 Q70,42 90,42" class="arm-back" />
-              <path d="M50,65 Q35,80 25,95" class="leg-back" />
-              <line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-              <circle cx="50" cy="0" r="2" fill="#ff3b30" />
-              <path d="M50,34 L50,65" class="torso" />
-              <rect x="35" y="10" width="30" height="24" rx="4" class="head-box" />
-              <rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" />
-              <path class="eye-left" d="M 42 22 Q 45 10 48 22" stroke="#ff3b30" stroke-width="4" fill="none"/>
-              <path class="eye-right" d="M 52 22 Q 55 10 58 22" stroke="#ff3b30" stroke-width="4" fill="none"/>
-              <path d="M50,65 Q55,80 60,95" class="leg-front" />
-              <path d="M50,40 Q70,38 90,38" class="arm-front" />
-            </g>
-            <path d="M 98 25 L 800 25 L 800 55 L 98 55 Z" fill="#ff3b30" opacity="0.5" />
-            <path d="M 98 38 L 300 28 L 500 45 L 800 35 L 800 45 L 500 55 L 300 40 L 98 42 Z" fill="#ffffff" />
-            <ellipse cx="118" cy="40" rx="12" ry="28" fill="none" stroke="#ffffff" stroke-width="2" />
-            <ellipse cx="308" cy="40" rx="25" ry="50" fill="none" stroke="#ff3b30" stroke-width="3" opacity="0.7" />
-          </g>
-
-          <!-- UPLOAD PAYLOAD FRAMES (NO BROKEN LIMBS) -->
-          <!-- Frame: Squish (Flat on the ground) -->
-          <g class="char-frame frame-squish">
-              <path d="M50,79 Q70,90 85,95" class="arm-back" />
-              <path d="M50,85 Q70,95 90,95" class="leg-back" />
-              <g transform="translate(0, 45)">
-                  <line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-                  <circle cx="50" cy="0" r="2" fill="#007AFF" />
-                  <path d="M50,34 L50,38" class="torso" />
-                  <rect x="35" y="10" width="30" height="24" rx="4" class="head-box" />
-                  <rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" />
-                  <path class="eye-left" d="M 42 20 Q 45 24 48 20" stroke="#007aff" stroke-width="3" fill="none"/>
-                  <path class="eye-right" d="M 52 20 Q 55 24 58 20" stroke="#007aff" stroke-width="3" fill="none"/>
-              </g>
-              <path d="M50,85 Q30,95 10,95" class="leg-front" />
-              <path d="M50,79 Q30,90 15,95" class="arm-front" />
-          </g>
-
-          <!-- Frame: Lift 1 (Knees bent, hands pushing up) -->
-          <g class="char-frame frame-lift-1">
-              <path d="M50,54 Q65,30 65,10" class="arm-back" />
-              <path d="M50,75 Q65,80 65,95" class="leg-back" />
-              <g transform="translate(0, 20)">
-                  <line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-                  <circle cx="50" cy="0" r="2" fill="#007AFF" />
-                  <path d="M50,34 L50,55" class="torso" />
-                  <rect x="35" y="10" width="30" height="24" rx="4" class="head-box" />
-                  <rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" />
-                  <path class="eye-left" d="M 42 20 Q 45 21 47 23" stroke="#00ffcc" stroke-width="4" fill="none"/>
-                  <path class="eye-right" d="M 53 23 Q 55 21 58 20" stroke="#00ffcc" stroke-width="4" fill="none"/>
-              </g>
-              <path d="M50,75 Q35,80 35,95" class="leg-front" />
-              <path d="M50,54 Q35,30 35,10" class="arm-front" />
-          </g>
-
-          <!-- Frame: Lift 2 (Standing, hands high) -->
-          <g class="char-frame frame-lift-2">
-              <path d="M50,40 Q65,10 65,-10" class="arm-back" />
-              <path d="M50,65 Q55,80 55,95" class="leg-back" />
-              <g transform="translate(0, 0)">
-                  <line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-                  <circle cx="50" cy="0" r="2" fill="#007AFF" />
-                  <path d="M50,34 L50,65" class="torso" />
-                  <rect x="35" y="10" width="30" height="24" rx="4" class="head-box" />
-                  <rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" />
-                  <path class="eye-left" d="M 42 20 Q 45 21 47 23" stroke="#00ffcc" stroke-width="4" fill="none"/>
-                  <path class="eye-right" d="M 53 23 Q 55 21 58 20" stroke="#00ffcc" stroke-width="4" fill="none"/>
-              </g>
-              <path d="M50,65 Q45,80 45,95" class="leg-front" />
-              <path d="M50,40 Q35,10 35,-10" class="arm-front" />
-          </g>
-
-          <!-- Frame: Throw (Lunging and tossing to the right) -->
-          <g class="char-frame frame-throw">
-              <path d="M50,45 Q70,20 100,10" class="arm-back" />
-              <path d="M50,70 Q40,90 30,95" class="leg-back" />
-              <g transform="translate(10, 5)">
-                  <line x1="50" y1="10" x2="50" y2="2" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-                  <circle cx="50" cy="0" r="2" fill="#007AFF" />
-                  <path d="M50,34 L50,65" class="torso" />
-                  <rect x="35" y="10" width="30" height="24" rx="4" class="head-box" />
-                  <rect x="40" y="15" width="20" height="14" rx="2" class="head-screen" />
-                  <path class="eye-left" d="M 43 22 Q 45 14 47 22" stroke="#007aff" stroke-width="3" fill="none"/>
-                  <path class="eye-right" d="M 53 22 Q 55 14 57 22" stroke="#007aff" stroke-width="3" fill="none"/>
-              </g>
-              <path d="M50,70 Q70,80 80,95" class="leg-front" />
-              <path d="M50,45 Q80,10 110,20" class="arm-front" />
-          </g>
-
-          <g class="panic-fx opacity-0 transition-opacity duration-300">
-            <path d="M 75 15 L 75 5 M 82 13 L 88 3 M 68 18 L 60 10" stroke="#ff3b30" stroke-width="2" stroke-linecap="round" />
-          </g>
-        </svg>
-      `;
-
-      class SmartBot {
-        constructor() {
-          this.x = window.innerWidth / 2;
-          this.y = window.innerHeight - 100;
-          this.vx = 0;
-          this.vy = 0;
-
-          this.targetX = this.x;
-          this.targetY = this.y;
-          this.isWaiting = true;
-          this.waitTimer = 1000;
-          this.actionWait = 0;
-
-          this.walkFrame = 1;
-          this.facing = 1;
-          this.isPanicking = false;
-          this.lastAnimTime = 0;
-          this.speechTimer = null;
-
-          this.trackedElement = null;
-          this.isExplaining = false;
-
-          // Anime Laser
-          this.isShooting = false;
-          this.shootStartTime = 0;
-          this.hasShot = false;
-          this.purgedTimer = null;
-
-          // Anime Upload Drop
-          this.isUploading = false;
-          this.uploadStartTime = 0;
-          this.hasUploaded = false;
-          this.boxLanded = false;
-          this.boxLifted1 = false;
-          this.boxLifted2 = false;
-          this.boxThrown = false;
-          this.isSquished = false;
-          this.payloadDropped = false;
-
-          this.el = document.createElement("div");
-          this.el.className =
-            "absolute top-0 left-0 w-20 h-20 pointer-events-auto cursor-pointer group z-40";
-          this.el.innerHTML = BOT_TEMPLATE;
-
-          this.svg = this.el.querySelector(".bot-svg");
-          this.speechBubble = this.el.querySelector(".speech-bubble");
-          this.speechText = this.el.querySelector(".speech-text");
-          this.panicBubble = this.el.querySelector(".panic-bubble");
-          this.panicTextNode = this.el.querySelector(".panic-text-node");
-          this.panicFx = this.el.querySelector(".panic-fx");
-          this.uploadBox = this.el.querySelector(".upload-box");
-
-          botsContainer.appendChild(this.el);
-
-          this.el.addEventListener("mouseenter", () => this.panic());
-          this.el.addEventListener("mouseleave", () => this.relax());
+        // Toggle Tailwind Dark mode class
+        if (newTheme === "dark") {
+          html.classList.add("dark");
+          document.getElementById("theme-icon-dark").classList.remove("hidden");
+          document.getElementById("theme-icon-light").classList.add("hidden");
+        } else {
+          html.classList.remove("dark");
+          document.getElementById("theme-icon-dark").classList.add("hidden");
+          document
+            .getElementById("theme-icon-light")
+            .classList.remove("hidden");
         }
 
-        setEmotion(emotion) {
-          this.svg.classList.remove(
-            "emotion-happy",
-            "emotion-sad",
-            "emotion-surprised",
-            "emotion-panic",
-            "focused",
-          );
-          if (emotion) this.svg.classList.add(emotion);
-        }
-
-        pickNextAction() {
-          const r = Math.random();
-          const w = window.innerWidth;
-          const h = window.innerHeight;
-          const isTop = Math.random() > 0.5;
-          const randomY = isTop
-            ? 80 + Math.random() * 100
-            : h - 180 + Math.random() * 100;
-
-          if (r < 0.4) {
-            this.targetX = 50 + Math.random() * (w - 100);
-            this.targetY = randomY;
-            this.actionWait = 1000 + Math.random() * 2000;
-          } else if (r < 0.6) {
-            this.targetX = -120;
-            this.targetY = randomY;
-            this.actionWait = 3000 + Math.random() * 4000;
-          } else if (r < 0.8) {
-            this.targetX = w + 20;
-            this.targetY = randomY;
-            this.actionWait = 3000 + Math.random() * 4000;
-          } else {
-            this.targetX = this.x < w / 2 ? -20 : w - 60;
-            this.targetY = randomY;
-            this.actionWait = 2000 + Math.random() * 2000;
-            if (Math.random() > 0.5) {
-              setTimeout(() => {
-                if (!this.isPanicking && !this.isShooting && !this.isUploading)
-                  this.setEmotion("emotion-surprised");
-              }, 1000);
-              setTimeout(() => {
-                if (!this.isPanicking && !this.isShooting && !this.isUploading)
-                  this.setEmotion("");
-              }, 3000);
-            }
-          }
-          this.isWaiting = false;
-        }
-
-        track(el) {
-          if (this.isPanicking) return;
-          this.trackedElement = el;
-          this.isWaiting = false;
-          this.isExplaining = false;
-
-          this.isShooting = false;
-          this.hasShot = false;
-          this.purgedTimer = null;
-
-          this.isUploading = false;
-          this.hasUploaded = false;
-          this.isSquished = false;
-          if (this.uploadBox) {
-            this.uploadBox.style.opacity = "0";
-            this.uploadBox.style.bottom = "800px";
-          }
-
-          this.svg.classList.remove("explaining");
-
-          // Safe interaction - mouse goes right through
-          this.el.classList.remove("pointer-events-auto");
-          this.el.classList.add("pointer-events-none");
-
-          if (el.classList.contains("is-purged")) {
-            this.say("It's already dead! Let it rest...", 3000, "emotion-sad");
-          } else {
-            clearTimeout(this.speechTimer);
-            this.speechBubble.classList.add("opacity-0");
-          }
-        }
-
-        untrack() {
-          if (this.trackedElement) {
-            this.trackedElement.classList.remove(
-              "animate-shake",
-              "ring-4",
-              "ring-destructive",
-              "ring-offset-2",
-              "ring-offset-background",
-            );
-          }
-          this.trackedElement = null;
-          this.isExplaining = false;
-
-          this.isShooting = false;
-          this.hasShot = false;
-          this.purgedTimer = null;
-
-          this.isUploading = false;
-          this.hasUploaded = false;
-          this.isSquished = false;
-          if (this.uploadBox) {
-            this.uploadBox.style.opacity = "0";
-            this.uploadBox.style.bottom = "800px";
-          }
-
-          this.svg.classList.remove("explaining");
-          document.body.classList.remove("page-shatter");
-
-          this.el.classList.remove("pointer-events-none");
-          this.el.classList.add("pointer-events-auto");
-
-          if (
-            this.speechText.textContent !== "My core cooled down. Moving on!" &&
-            this.speechText.textContent !== "I can't look at it anymore..." &&
-            this.speechText.textContent !== "Upload handled cleanly. Barely."
-          ) {
-            this.setEmotion("");
-            clearTimeout(this.speechTimer);
-            this.speechBubble.classList.add("opacity-0");
-          }
-
-          this.pickNextAction();
-        }
-
-        say(text, duration = 2500, emotion = "", persistent = false) {
-          if (this.isPanicking) return;
-          clearTimeout(this.speechTimer);
-          this.speechText.textContent = text;
-          this.speechBubble.classList.remove("opacity-0");
-          if (emotion) this.setEmotion(emotion);
-
-          if (!persistent) {
-            this.speechTimer = setTimeout(() => {
-              this.speechBubble.classList.add("opacity-0");
-              if (
-                !this.isPanicking &&
-                !this.isExplaining &&
-                !this.isShooting &&
-                !this.isUploading
-              )
-                this.setEmotion("");
-            }, duration);
-          }
-        }
-
-        panic() {
-          if (this.trackedElement) return;
-
-          this.isPanicking = true;
-          this.showFrame("frame-panic");
-          this.setEmotion("emotion-panic");
-          this.panicTextNode.textContent =
-            panicPhrases[Math.floor(Math.random() * panicPhrases.length)];
-          this.panicBubble.classList.remove("opacity-0");
-          this.speechBubble.classList.add("opacity-0");
-          this.panicFx.classList.remove("opacity-0");
-        }
-
-        relax() {
-          this.isPanicking = false;
-          this.setEmotion("");
-          this.panicBubble.classList.add("opacity-0");
-          this.panicFx.classList.add("opacity-0");
-        }
-
-        showFrame(frameClass) {
-          this.el
-            .querySelectorAll(".char-frame")
-            .forEach((f) => f.classList.remove("active"));
-          const frame = this.el.querySelector("." + frameClass);
-          if (frame) frame.classList.add("active");
-        }
-
-        update(time) {
-          if (this.isPanicking) return;
-
-          let minY = 60;
-          let maxY = window.innerHeight - 80;
-          let dx = 0,
-            dy = 0,
-            d = 0;
-
-          // --- 1. TRACKING OVERRIDE LOGIC ---
-          if (this.trackedElement) {
-            const rect = this.trackedElement.getBoundingClientRect();
-            const screenMidX = window.innerWidth / 2;
-            const isDeleteBtn =
-              this.trackedElement.href &&
-              this.trackedElement.href.includes("delete");
-            const isUploadBtn =
-              this.trackedElement.href &&
-              this.trackedElement.href.includes("upload");
-            const isPurged =
-              this.trackedElement.classList.contains("is-purged");
-
-            if (isDeleteBtn) {
-              this.targetY = rect.top + rect.height / 2 - 32;
-              if (rect.left + rect.width / 2 > screenMidX) {
-                this.targetX = rect.left - 240;
-              } else {
-                this.targetX = rect.right + 160;
-              }
-            } else if (isUploadBtn) {
-              this.targetX = rect.left + rect.width / 2 - 40;
-              this.targetY = rect.bottom + 50;
-            } else {
-              this.targetX = rect.left + rect.width / 2 - 40;
-              this.targetY = rect.top < 100 ? rect.bottom + 10 : rect.top - 85;
-            }
-
-            this.targetX = Math.max(
-              10,
-              Math.min(this.targetX, window.innerWidth - 90),
-            );
-            dx = this.targetX - this.x;
-            dy = this.targetY - this.y;
-            d = Math.hypot(dx, dy);
-
-            if (d < 15) {
-              this.vx = 0;
-              this.vy = 0;
-
-              if (isPurged) {
-                this.showFrame("frame-idle");
-                this.setEmotion("emotion-sad");
-                if (!this.purgedTimer) this.purgedTimer = time;
-                if (time - this.purgedTimer > 3000) {
-                  this.say(
-                    "I can't look at it anymore...",
-                    2500,
-                    "emotion-sad",
-                    true,
-                  );
-                  this.untrack();
-                }
-              } else if (isDeleteBtn) {
-                // DELETE LOGIC
-                if (this.hasShot) {
-                  this.showFrame("frame-idle");
-                  this.setEmotion("emotion-sad");
-                  if (time - this.shootStartTime > 7000) {
-                    this.say(
-                      "My core cooled down. Moving on!",
-                      2500,
-                      "emotion-happy",
-                      true,
-                    );
-                    this.untrack();
-                  }
-                } else {
-                  if (!this.isShooting) {
-                    this.isShooting = true;
-                    this.shootStartTime = time;
-                    this.say("KAME...", 2000, "focused", true);
-                  }
-
-                  const elapsed = time - this.shootStartTime;
-
-                  if (elapsed < 800) {
-                    this.showFrame("frame-charge-1");
-                  } else if (elapsed < 1600) {
-                    if (
-                      elapsed > 1000 &&
-                      this.speechText.textContent === "KAME..."
-                    ) {
-                      this.say("HAME...", 2000, "emotion-surprised", true);
-                    }
-                    this.showFrame("frame-charge-2");
-                  } else if (elapsed < 1700) {
-                    this.showFrame("frame-shoot-anticipation");
-                  } else if (elapsed < 3500) {
-                    if (
-                      elapsed > 1700 &&
-                      this.speechText.textContent === "HAME..."
-                    ) {
-                      this.say("rm -rf /* !!!", 5000, "emotion-panic", true);
-                    }
-                    const cycle = Math.floor(time / 40) % 3;
-                    this.showFrame(`frame-shoot-${cycle + 1}`);
-                    this.trackedElement.classList.add(
-                      "animate-shake",
-                      "ring-4",
-                      "ring-destructive",
-                      "ring-offset-2",
-                      "ring-offset-background",
-                    );
-                  } else {
-                    this.isShooting = false;
-                    this.hasShot = true;
-
-                    this.showFrame("frame-idle");
-                    this.setEmotion("emotion-sad");
-                    this.say("Phew... core overheated.", 4000, "emotion-sad");
-
-                    document.body.classList.add("page-shatter");
-                    this.trackedElement.classList.remove(
-                      "animate-shake",
-                      "ring-4",
-                      "ring-destructive",
-                      "ring-offset-2",
-                      "ring-offset-background",
-                    );
-                    this.trackedElement.innerHTML = `<span class="flex items-center gap-2 font-bold text-lg">Purged!</span>`;
-                    this.trackedElement.classList.add("is-purged");
-
-                    setTimeout(() => {
-                      document.body.classList.remove("page-shatter");
-                    }, 800);
-
-                    let spamCount = 0;
-                    const spamInt = setInterval(() => {
-                      const terminalLines =
-                        document.getElementById("terminal-lines");
-                      if (spamCount > 8 || !terminalLines) {
-                        clearInterval(spamInt);
-                        return;
-                      }
-                      spamCount++;
-                      const p = document.createElement("p");
-                      p.className =
-                        "text-destructive font-mono text-[11px] opacity-80";
-                      p.innerHTML = `[OK] Purged resource sector 0x${Math.floor(
-                        Math.random() * 16777215,
-                      )
-                        .toString(16)
-                        .toUpperCase()}`;
-                      terminalLines.appendChild(p);
-                      if (terminalLines.parentElement)
-                        terminalLines.parentElement.scrollTop =
-                          terminalLines.parentElement.scrollHeight;
-                      if (terminalLines.childElementCount > 40)
-                        terminalLines.removeChild(terminalLines.firstChild);
-                    }, 80);
-                  }
-                }
-              } else if (isUploadBtn) {
-                // UPLOAD LOGIC (1GB HARD STRUGGLE)
-                if (this.hasUploaded) {
-                  this.showFrame("frame-idle");
-                  this.setEmotion("emotion-happy");
-                } else {
-                  if (!this.isUploading) {
-                    this.isUploading = true;
-                    this.uploadStartTime = time;
-                    this.boxLanded = false;
-                    this.boxLifted1 = false;
-                    this.boxLifted2 = false;
-                    this.boxThrown = false;
-                    this.say(
-                      "Wait, what's that in the sky?",
-                      1500,
-                      "emotion-surprised",
-                      true,
-                    );
-                  }
-
-                  const elapsed = time - this.uploadStartTime;
-                  const box = this.uploadBox;
-
-                  if (elapsed < 800) {
-                    // Phase 0: Drop
-                    this.showFrame("frame-panic");
-                    this.setEmotion("emotion-panic");
-                    const progress = elapsed / 800;
-                    const currentBottom = 800 - 775 * Math.pow(progress, 2);
-                    box.style.opacity = "1";
-                    box.style.bottom = `${currentBottom}px`;
-                    box.style.transform = `translateX(-50%) rotate(${15 * (1 - progress)}deg)`;
-                  } else if (elapsed < 2000) {
-                    // Phase 1: Squished
-                    if (!this.boxLanded) {
-                      this.boxLanded = true;
-                      this.say("OOF!", 1000, "emotion-sad", true);
-                    }
-                    this.isSquished = true;
-                    this.showFrame("frame-squish");
-                    this.setEmotion("emotion-sad");
-                    box.style.bottom = "25px";
-                    box.style.transform = `translateX(-50%) rotate(0deg)`;
-                  } else if (elapsed < 4000) {
-                    // Phase 2: Lift Struggle 1
-                    this.isSquished = false;
-                    if (!this.boxLifted1) {
-                      this.boxLifted1 = true;
-                      this.say("HNNNGG... It's 1GB!", 2000, "focused", true);
-                    }
-                    this.setEmotion("emotion-panic"); // looks like he's straining hard
-
-                    // Rapid frame alternating to simulate struggling/shaking
-                    if (Math.floor(time / 80) % 2 === 0) {
-                      this.showFrame("frame-squish");
-                      box.style.bottom = "30px";
-                    } else {
-                      this.showFrame("frame-lift-1");
-                      box.style.bottom = "45px";
-                    }
-                  } else if (elapsed < 6000) {
-                    // Phase 3: Lift Struggle 2
-                    if (!this.boxLifted2) {
-                      this.boxLifted2 = true;
-                      this.say("ALMOST... GOT IT...", 2000, "focused", true);
-                    }
-                    this.setEmotion("emotion-panic");
-
-                    // Shake while standing up
-                    if (Math.floor(time / 80) % 2 === 0) {
-                      this.showFrame("frame-lift-1");
-                      box.style.bottom = "60px";
-                    } else {
-                      this.showFrame("frame-lift-2");
-                      box.style.bottom = "80px";
-                    }
-                  } else if (elapsed < 7500) {
-                    // Phase 4: THROW!
-                    if (!this.boxThrown) {
-                      this.boxThrown = true;
-                      this.say("YEEEEEEET!", 2000, "emotion-surprised", true);
-                    }
-                    this.showFrame("frame-throw");
-
-                    const throwElapsed = elapsed - 6000;
-                    const throwProgress = Math.min(throwElapsed / 1500, 1);
-
-                    const endX = this.facing * 600;
-                    const currentX = endX * throwProgress;
-                    const startY = 80;
-                    const peakY = 250;
-                    const currentY =
-                      startY +
-                      (peakY - startY) * Math.sin(throwProgress * Math.PI) -
-                      throwProgress * 200;
-
-                    box.style.bottom = `${currentY}px`;
-                    box.style.transform = `translateX(calc(-50% + ${currentX}px)) rotate(${this.facing * throwProgress * 1080}deg)`;
-                    box.style.opacity = 1 - throwProgress;
-                  } else {
-                    // Complete
-                    this.isUploading = false;
-                    this.hasUploaded = true;
-                    this.say(
-                      "Upload handled cleanly. Barely.",
-                      3000,
-                      "emotion-sad",
-                    );
-                    this.showFrame("frame-idle");
-                    box.style.opacity = "0";
-                    this.untrack();
-                  }
-                }
-              } else if (!this.isExplaining) {
-                this.isExplaining = true;
-                this.svg.classList.add("explaining");
-
-                if (this.trackedElement.id === "cpp-badge") {
-                  this.say(
-                    "C++98 Compliant! Do you know how hard it is to write a server without smart pointers? Memory leaks keep me up at night! 😭",
-                    null,
-                    "emotion-sad",
-                    true,
-                  );
-                } else {
-                  this.say(
-                    "Let me guide you through our perfectly multiplexed architecture! It's very fast. 🚀",
-                    null,
-                    "emotion-happy",
-                    true,
-                  );
-                }
-              }
-            } else if (d > 0) {
-              this.isExplaining = false;
-              this.isShooting = false;
-              this.isUploading = false;
-              if (this.uploadBox) this.uploadBox.style.opacity = "0";
-              this.svg.classList.remove("explaining");
-              const speed = 4.5;
-              this.vx = (dx / d) * speed;
-              this.vy = (dy / d) * speed;
-            }
-          }
-          // --- 2. NORMAL WANDERING STATE ---
-          else {
-            if (this.isWaiting) {
-              this.vx = 0;
-              this.vy = 0;
-              this.waitTimer -= 16;
-              if (this.waitTimer <= 0) this.pickNextAction();
-            } else {
-              dx = this.targetX - this.x;
-              dy = this.targetY - this.y;
-              d = Math.hypot(dx, dy);
-
-              if (d < 5) {
-                this.isWaiting = true;
-                this.waitTimer = this.actionWait;
-                this.vx = 0;
-                this.vy = 0;
-              } else if (d > 0) {
-                const speed = 1.5;
-                this.vx = (dx / d) * speed;
-                this.vy = (dy / d) * speed;
-              }
-            }
-          }
-
-          // Apply physics
-          this.x += this.vx;
-          this.y += this.vy;
-
-          if (this.y < minY) this.y = minY;
-          if (this.y > maxY) this.y = maxY;
-
-          this.el.style.transform = `translate(${Math.round(this.x)}px, ${Math.round(this.y)}px)`;
-
-          if (Math.abs(this.vx) > 0.1) {
-            this.facing = this.vx > 0 ? 1 : -1;
-          } else if (
-            this.trackedElement &&
-            (this.isExplaining || this.isShooting || this.isUploading)
-          ) {
-            const rect = this.trackedElement.getBoundingClientRect();
-            const center = rect.left + rect.width / 2;
-            this.facing = this.x + 40 < center ? 1 : -1;
-          }
-
-          let currentScaleX = this.facing;
-          let currentScaleY = 1;
-          if (this.isSquished) {
-            currentScaleX = this.facing * 1.4;
-            currentScaleY = 0.25;
-            this.svg.style.transition =
-              "transform 0.1s cubic-bezier(0, 0, 0.2, 1)";
-          } else {
-            this.svg.style.transition =
-              "transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)";
-          }
-          this.svg.style.transform = `scale(${currentScaleX}, ${currentScaleY})`;
-
-          if (
-            this.isShooting ||
-            this.hasShot ||
-            this.isUploading ||
-            this.hasUploaded
-          ) {
-            // Logic handled by specific blocks above
-          } else if (Math.abs(this.vx) > 0.1 || Math.abs(this.vy) > 0.1) {
-            const frameInterval = 60;
-            if (time - this.lastAnimTime > frameInterval) {
-              this.lastAnimTime = time;
-              this.walkFrame++;
-              if (this.walkFrame > 8) this.walkFrame = 1;
-              this.showFrame("frame-walk-" + this.walkFrame);
-            }
-          } else if (this.isExplaining) {
-            this.showFrame("frame-idle");
-          } else {
-            this.showFrame("frame-idle");
-            this.lastAnimTime = time;
-          }
-        }
+        document.cookie = `theme=${newTheme}; path=/; max-age=31536000`;
+        updateCookieDisplay();
       }
 
-      const myBot = new SmartBot();
+      // Run on page load
+      window.onload = () => {
+        const cookies = document.cookie.split(";");
+        let theme = "dark"; // default
 
-      const trackableTargets = document.querySelectorAll(
-        'a[href="/upload/"], a[href="/delete/"], #cpp-badge, nav a',
-      );
-      trackableTargets.forEach((btn) => {
-        btn.addEventListener("mouseenter", () => myBot.track(btn));
-        btn.addEventListener("mouseleave", () => myBot.untrack());
-      });
-
-      function animateBot(time) {
-        myBot.update(time);
-        requestAnimationFrame(animateBot);
-      }
-      requestAnimationFrame(animateBot);
-
-      setInterval(() => {
-        if (!myBot.isPanicking && Math.random() > 0.4) {
-          if (
-            myBot.x > 0 &&
-            myBot.x < window.innerWidth - 80 &&
-            !myBot.isExplaining &&
-            !myBot.isShooting &&
-            !myBot.isUploading
-          ) {
-            const phrase =
-              normalPhrases[Math.floor(Math.random() * normalPhrases.length)];
-            myBot.say(phrase.text, 2500, phrase.emotion);
+        for (let c of cookies) {
+          const [key, val] = c.trim().split("=");
+          if (key === "theme") {
+            theme = val;
           }
         }
-      }, 3500);
+
+        if (theme === "light") {
+          document.documentElement.classList.remove("dark");
+          document.getElementById("theme-icon-dark").classList.add("hidden");
+          document
+            .getElementById("theme-icon-light")
+            .classList.remove("hidden");
+        }
+
+        updateCookieDisplay();
+      };
     </script>
   </body>
 </html>

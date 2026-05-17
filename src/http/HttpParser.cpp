@@ -98,6 +98,25 @@ void HttpParser::handleHeaderEnd(HttpRequest &request)
     return;
   }
 
+  std::map<std::string, std::string>::iterator itC = headers.find("Cookie");
+
+  if (itC != headers.end())
+  {
+    std::vector<std::string> cookiePairs = stringSplit(itC->second, ";");
+    for (size_t i = 0; i < cookiePairs.size(); ++i)
+    {
+      std::string pair = cookiePairs[i];
+      size_t eq = pair.find('=');
+      if (eq != std::string::npos)
+      {
+        std::string cKey = StringTrim(pair.substr(0, eq));
+        std::string cVal = StringTrim(pair.substr(eq + 1));
+
+        request.addCookie(cKey, cVal);
+      }
+    }
+  }
+
   std::map<std::string, std::string>::iterator it = headers.find("Content-Type");
   if (it != headers.end() && it->second.find("multipart/form-data") != std::string::npos)
   {

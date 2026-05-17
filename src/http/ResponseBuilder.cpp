@@ -1,10 +1,24 @@
 #include "ResponseBuilder.hpp"
-#include "CgiHandler.hpp"
 
-void ResponseBuilder::generateResponse(Client &client, const ServerConfig &serverCfg)
+void ResponseBuilder::generateResponse(Client &client, const ServerConfig &serverCfg , SessionManager &sessionManager)
 {
   HttpRequest &req = client.getRequest();
   HttpResponse &res = client.getResponse();
+
+    std::string sessionId = req.getCookie("session_id");
+
+  if (sessionId.empty() || !sessionManager.hasSession(sessionId))
+  {
+    sessionId = sessionManager.createSession();
+    res.addCookie("session_id=" + sessionId + "; Path=/; Max-Age=3600");
+  }
+
+  std::string clientTheme = req.getCookie("theme");
+  if (!clientTheme.empty())
+    sessionManager.setTheme(sessionId, clientTheme);
+
+  res.addCookie("theme=" + sessionManager.getTheme(sessionId) + "; Path=/; Max-Age=3600");
+
 
   if (req.getRouteStatusCode() >= 300 && req.getRouteStatusCode() < 400)
   {
@@ -25,43 +39,22 @@ void ResponseBuilder::generateResponse(Client &client, const ServerConfig &serve
 
     try
     {
-      // 1. Start the CGI process (this runs fork, pipe, execve)
       cgi.handleCgiRequest(req, client, script_path);
 
-      // 2. Save the non-blocking pipe FD and the child PID into your Client
       client.setCgiReadFd(cgi.getReadFd());
       client.setCgiPid(cgi.getPid());
 
-      // 3. DO NOT call res.buildResponseBuffer() here!
-      // The response is not ready yet. Epoll will read the data later.
       return;
     }
     catch (const CGIException &e)
     {
       std::cout << "CGI Error: " << e.what() << std::endl;
       if (e.getCode() == CGI_TIMEOUT)
-      {
         return buildErrorResponse(504, res, serverCfg);
-      }
       else if (e.getCode() == CGI_INVALID_OUTPUT)
-      {
         return buildErrorResponse(404, res, serverCfg);
-      }
       else
-      {
-        // kill(client.getCgiPid(), SIGKILL);
-        // waitpid(client.getCgiPid(), NULL, WNOHANG);
-
-        // // 2. Remove the pipe from epoll and close it
-        // // epoll_ctl(epollFd, EPOLL_CTL_DEL, client.getCgiReadFd(), NULL);
-        // close(client.getCgiReadFd());
-
-        // // 3. Reset the tracking variables so it doesn't trigger again
-        // client.setCgiPid(-1);
-        // client.setCgiReadFd(-1);
-        // client.setIsCgi(false);
         return buildErrorResponse(500, res, serverCfg);
-      }
     }
   }
 
@@ -79,8 +72,8 @@ void ResponseBuilder::generateResponse(Client &client, const ServerConfig &serve
   // DEFAULT HANDEL  GET
   std::string path = req.getRoutedPath();
 
-  if (!path.empty() && path[path.length() - 1] == '/') // we check  if  its  autoindex
-    return buildAutoIndexResponse(path, req.getPath(), res);
+  if (!path.empty() && path[path.length() - 1] == '/')
+    return buildAutoIndexResponse(path, req.getPath(), res, serverCfg);
   else
     return buildStaticFileResponse(path, res, serverCfg);
 }
@@ -171,13 +164,21 @@ std::string ResponseBuilder::getMimeType(const std::string &path)
   return "application/octet-stream";
 }
 
-void ResponseBuilder::buildAutoIndexResponse(const std::string &physicalPath, const std::string &requestPath, HttpResponse &response)
+void ResponseBuilder::buildAutoIndexResponse(const std::string &physicalPath, const std::string &requestPath, HttpResponse &response , const ServerConfig &serverCfg)
 {
-  (void)physicalPath;
-  (void)requestPath;
+std::string htmlBody = AutoIndexGenerator::generate(physicalPath, requestPath);
 
-  response.setStatusCode(501);
+  if(htmlBody.empty())
+    return buildErrorResponse(403, response, serverCfg); 
+
+  // 2. Format the HTTP Response
+  response.setStatusCode(200);
   response.setHeader("Content-Type", "text/html");
-  response.setBody("<html><body><h1>Auto-Index Not Implemented Yet</h1></body></html>");
+
+  std::ostringstream lengthStr;
+  lengthStr << htmlBody.length();
+  response.setHeader("Content-Length", lengthStr.str());
+
+  response.setBody(htmlBody);
   response.buildResponseBuffer();
 }
