@@ -87,6 +87,10 @@ std::string AutoIndexGenerator::generate(const std::string &physicalPath, const 
        << "    </script>\n"
        << "</head>\n"
        << "<body>\n"
+       << "    <nav class=\"nav\">\n"
+       << "        <a href=\"/\" class=\"nav-btn\">&#8592; Dashboard</a>\n"
+       << "        <div class=\"status-txt\">Directory Explorer</div>\n"
+       << "    </nav>\n"
        << "    <main class=\"main\">\n"
        << "        <h1 class=\"title\">Index of " << requestPath << "</h1>\n"
        << "        <div class=\"table-container\">\n"
@@ -106,7 +110,7 @@ std::string AutoIndexGenerator::generate(const std::string &physicalPath, const 
     std::string backSvg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/></svg>";
 
     html << "                    <tr>\n"
-         << "                        <td><span class=\"icon\">" << backSvg << "</span><a href=\"../\">../</a></td>\n"
+         << "                        <td><a href=\"../\" style=\"text-decoration: none;\"><span class=\"icon\">" << backSvg << "</span></a><a href=\"../\">../</a></td>\n"
          << "                        <td>-</td>\n"
          << "                        <td>-</td>\n"
          << "                    </tr>\n";
@@ -150,7 +154,7 @@ std::string AutoIndexGenerator::generate(const std::string &physicalPath, const 
     std::string icon = isDir ? folderSvg : fileSvg;
 
     html << "                    <tr>\n"
-         << "                        <td><span class=\"icon\">" << icon << "</span><a href=\"" << displayName << "\">" << displayName << "</a></td>\n"
+         << "                        <td><a href=\"" << displayName << "\" style=\"text-decoration: none;\"><span class=\"icon\">" << icon << "</span></a><a href=\"" << displayName << "\">" << displayName << "</a></td>\n"
          << "                        <td>" << dateStr << "</td>\n"
          << "                        <td>" << sizeStr << "</td>\n"
          << "                    </tr>\n";

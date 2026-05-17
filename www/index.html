@@ -3,17 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WebServe | 42 Project</title>
-
+    <title>WebServe | 42 Project Dashboard</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-
     <!-- Google Fonts: Inter -->
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
-
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -42,36 +39,34 @@
         },
       };
     </script>
-
     <style>
       /* Base Shadcn-like CSS Variables - White, Black, & Smooth Blue */
       @layer base {
         :root {
-          --background: 0 0% 100%; /* Pure White */
-          --foreground: 0 0% 0%; /* Pure Black */
+          --background: 0 0% 100%;
+          --foreground: 0 0% 0%;
           --card: 0 0% 100%;
           --card-foreground: 0 0% 0%;
           --border: 220 13% 91%;
           --input: 220 13% 91%;
-          --primary: 221 83% 53%; /* Smooth Blue */
-          --primary-foreground: 0 0% 100%; /* White text on blue */
+          --primary: 221 83% 53%;
+          --primary-foreground: 0 0% 100%;
           --muted: 220 14% 96%;
           --muted-foreground: 220 9% 46%;
         }
         .dark {
-          --background: 0 0% 2%; /* Almost Pitch Black */
-          --foreground: 0 0% 100%; /* Pure White */
-          --card: 0 0% 5%; /* Very dark gray for slight card separation */
+          --background: 0 0% 2%;
+          --foreground: 0 0% 100%;
+          --card: 0 0% 5%;
           --card-foreground: 0 0% 100%;
           --border: 0 0% 15%;
           --input: 0 0% 15%;
-          --primary: 217 91% 60%; /* Smooth Blue (Slightly brighter for dark mode) */
+          --primary: 217 91% 60%;
           --primary-foreground: 0 0% 100%;
           --muted: 0 0% 12%;
           --muted-foreground: 0 0% 65%;
         }
       }
-
       body {
         background-color: var(--background);
         color: var(--foreground);
@@ -112,6 +107,13 @@
         </div>
 
         <div class="flex items-center gap-4">
+          <a
+            href="https://github.com"
+            target="_blank"
+            class="text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors text-sm font-medium"
+            >Documentation</a
+          >
+
           <!-- Theme Toggle Button -->
           <button
             onclick="toggleTheme()"
@@ -143,13 +145,13 @@
         </h1>
         <p class="text-[hsl(var(--muted-foreground))] text-lg">
           A fully non-blocking, multiplexed web server built from scratch.
-          Upload files, manage data, and execute CGI scripts .
+          Upload files, manage data, and execute CGI scripts blazingly fast.
         </p>
       </div>
 
       <!-- Dashboard Grid -->
       <div
-        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-7xl"
       >
         <!-- BLOCK 1: File Upload -->
         <div
@@ -226,9 +228,39 @@
           </div>
         </div>
 
-        <!-- BLOCK 4: Session & Cookie Info -->
+        <!-- BLOCK 4: Directory Indexing (/empty/) -->
         <div
-          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-sm flex flex-col md:col-span-2 lg:col-span-3"
+          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-sm flex flex-col"
+        >
+          <div class="flex flex-col space-y-1.5 p-6 pb-4">
+            <h3
+              class="font-semibold leading-none tracking-tight flex items-center gap-2"
+            >
+              <i data-lucide="folder-tree" class="w-4 h-4"></i>
+              Directory Indexing
+            </h3>
+            <p class="text-sm text-[hsl(var(--muted-foreground))]">
+              Test the C++
+              <code
+                class="bg-[hsl(var(--muted))] border border-[hsl(var(--border))] px-1 rounded text-xs"
+                >autoindex on;</code
+              >
+              directory listing feature.
+            </p>
+          </div>
+          <div class="p-6 pt-0 flex-1 flex flex-col justify-end">
+            <a
+              href="/empty/"
+              class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90 h-10 px-4 py-2 w-full gap-2"
+            >
+              Browse /empty/ <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- BLOCK 5: Session & Cookie Info -->
+        <div
+          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-sm flex flex-col md:col-span-2 lg:col-span-4"
         >
           <div
             class="flex flex-col space-y-1.5 p-6 pb-4 border-b border-[hsl(var(--border))]"
@@ -256,13 +288,32 @@
                 </div>
               </div>
             </div>
+            <p
+              class="text-xs text-[hsl(var(--muted-foreground))] mt-2 border-t border-[hsl(var(--border))] pt-4"
+            >
+              These cookies simulate what your C++ parser receives in the HTTP
+              header. When your browser sends
+              <code
+                class="bg-[hsl(var(--background))] px-1 py-0.5 rounded border border-[hsl(var(--border))]"
+                >Cookie: session_id=...; theme=...</code
+              >, your
+              <code class="text-[hsl(var(--primary))] font-semibold"
+                >stringSplit(value, ";")</code
+              >
+              function isolates these key-value pairs!
+            </p>
           </div>
         </div>
       </div>
     </main>
 
     <script>
+      // Initialize Lucide Icons
       lucide.createIcons();
+
+      // ----------------------------------------------------
+      // THEME / COOKIE MANAGEMENT LOGIC
+      // ----------------------------------------------------
 
       function updateCookieDisplay() {
         const display = document.getElementById("cookie-display");
@@ -311,10 +362,12 @@
             .classList.remove("hidden");
         }
 
+        // SET THE COOKIE SO THE C++ SERVER CAN READ IT!
         document.cookie = `theme=${newTheme}; path=/; max-age=31536000`;
         updateCookieDisplay();
       }
 
+      // Run on page load
       window.onload = () => {
         const cookies = document.cookie.split(";");
         let theme = "dark"; // default
