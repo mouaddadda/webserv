@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>WebServe | 42 Project Dashboard</title>
-    <!-- Tailwind CSS -->
+
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
+
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <!-- Lucide Icons -->
+
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <script>
@@ -40,7 +40,6 @@
       };
     </script>
     <style>
-      /* Base Shadcn-like CSS Variables - White, Black, & Smooth Blue */
       @layer base {
         :root {
           --background: 0 0% 100%;
@@ -73,7 +72,6 @@
         font-family: "Inter", sans-serif;
       }
 
-      /* Custom Scrollbar for sleekness */
       ::-webkit-scrollbar {
         width: 8px;
       }
@@ -92,7 +90,6 @@
   <body
     class="min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))] transition-colors duration-300 antialiased selection:bg-[hsl(var(--primary))] selection:text-[hsl(var(--primary-foreground))]"
   >
-    <!-- Top Navigation -->
     <nav
       class="sticky top-0 z-50 w-full border-b border-[hsl(var(--border))] bg-[hsl(var(--background))]/95 backdrop-blur supports-[backdrop-filter]:bg-[hsl(var(--background))]/60"
     >
@@ -107,14 +104,6 @@
         </div>
 
         <div class="flex items-center gap-4">
-          <a
-            href="https://github.com"
-            target="_blank"
-            class="text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors text-sm font-medium"
-            >Documentation</a
-          >
-
-          <!-- Theme Toggle Button -->
           <button
             onclick="toggleTheme()"
             class="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-[hsl(var(--muted))] h-9 w-9 border border-[hsl(var(--border))]"
@@ -131,9 +120,7 @@
       </div>
     </nav>
 
-    <!-- Main Content -->
     <main class="container mx-auto px-4 py-12 flex flex-col items-center">
-      <!-- Hero Section -->
       <div class="text-center space-y-4 mb-16 max-w-2xl mx-auto">
         <div
           class="inline-flex items-center rounded-full border border-[hsl(var(--border))] px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 text-[hsl(var(--foreground))] bg-[hsl(var(--muted))] mb-2"
@@ -141,11 +128,11 @@
           C++98 Orthodox Canonical Form
         </div>
         <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
-          High-Performance HTTP Engine
+          Web Server HTTP Engine
         </h1>
         <p class="text-[hsl(var(--muted-foreground))] text-lg">
           A fully non-blocking, multiplexed web server built from scratch.
-          Upload files, manage data, and execute CGI scripts blazingly fast.
+          Upload files, manage data, and execute CGI scripts .
         </p>
       </div>
 
@@ -288,20 +275,6 @@
                 </div>
               </div>
             </div>
-            <p
-              class="text-xs text-[hsl(var(--muted-foreground))] mt-2 border-t border-[hsl(var(--border))] pt-4"
-            >
-              These cookies simulate what your C++ parser receives in the HTTP
-              header. When your browser sends
-              <code
-                class="bg-[hsl(var(--background))] px-1 py-0.5 rounded border border-[hsl(var(--border))]"
-                >Cookie: session_id=...; theme=...</code
-              >, your
-              <code class="text-[hsl(var(--primary))] font-semibold"
-                >stringSplit(value, ";")</code
-              >
-              function isolates these key-value pairs!
-            </p>
           </div>
         </div>
       </div>
@@ -310,10 +283,6 @@
     <script>
       // Initialize Lucide Icons
       lucide.createIcons();
-
-      // ----------------------------------------------------
-      // THEME / COOKIE MANAGEMENT LOGIC
-      // ----------------------------------------------------
 
       function updateCookieDisplay() {
         const display = document.getElementById("cookie-display");
@@ -362,7 +331,6 @@
             .classList.remove("hidden");
         }
 
-        // SET THE COOKIE SO THE C++ SERVER CAN READ IT!
         document.cookie = `theme=${newTheme}; path=/; max-age=31536000`;
         updateCookieDisplay();
       }
