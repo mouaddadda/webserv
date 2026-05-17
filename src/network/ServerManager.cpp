@@ -308,7 +308,7 @@ void ServerManager::run()
         sendResponse(activeFd);
     }
 
-    //the logic of  the  time out  is need  to be in another  place  not in  here  but the first   then runes after  a  epool_wait
+    //the logic of  the  time out  is need  to be in another  place  not in  here  but the first  run after  a  epool_wait
 
     for (std::map<int, int>::iterator it = cgiToClient.begin(); it != cgiToClient.end(); ++it)
     {

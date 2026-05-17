@@ -24,14 +24,10 @@ std::string AutoIndexGenerator::generate(const std::string &physicalPath, const 
 {
   DIR *dir = opendir(physicalPath.c_str());
   if (dir == NULL)
-  {
-    // You could replace this with a call to ErrorPageGenerator::generateDefaultPage(403, "Forbidden")
     return "";
-  }
 
   std::ostringstream html;
 
-  // 1. Setup the HTML with Pure CSS matching our WebServe UI
   html << "<!DOCTYPE html>\n"
        << "<html lang=\"en\" class=\"dark\">\n"
        << "<head>\n"
@@ -100,25 +96,26 @@ std::string AutoIndexGenerator::generate(const std::string &physicalPath, const 
        << "                </thead>\n"
        << "                <tbody>\n";
 
-  // Add the parent directory link if we are not at the root
+  
+  
+  
   if (requestPath != "/")
   {
     std::string backSvg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/></svg>";
 
-    html << "                    <tr>\n"
-         << "                        <td><a href=\"../\" style=\"text-decoration: none;\"><span class=\"icon\">" << backSvg << "</span></a><a href=\"../\">../</a></td>\n"
-         << "                        <td>-</td>\n"
-         << "                        <td>-</td>\n"
-         << "                    </tr>\n";
+    html << "<tr>\n"
+         << "    <td><a href=\"../\" style=\"text-decoration: none;\"><span class=\"icon\">" << backSvg << "</span></a><a href=\"../\">../</a></td>\n"
+         << "    <td>-</td>\n"
+         << "    <td>-</td>\n"
+         << "</tr>\n";
   }
 
   struct dirent *entry;
-  // 2. Loop safely through the directory
+
   while ((entry = readdir(dir)) != NULL)
   {
     std::string fileName = entry->d_name;
 
-    // Skip the current and parent hidden links (we handled parent manually above)
     if (fileName == "." || fileName == "..")
       continue;
 
@@ -141,7 +138,6 @@ std::string AutoIndexGenerator::generate(const std::string &physicalPath, const 
         sizeStr = formatSize(fileStat.st_size);
     }
 
-    // Add trailing slash for directories for routing clarity
     std::string displayName = fileName + (isDir ? "/" : "");
 
     std::string folderSvg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/></svg>";
@@ -149,21 +145,16 @@ std::string AutoIndexGenerator::generate(const std::string &physicalPath, const 
 
     std::string icon = isDir ? folderSvg : fileSvg;
 
-    html << "                    <tr>\n"
-         << "                        <td><a href=\"" << displayName << "\" style=\"text-decoration: none;\"><span class=\"icon\">" << icon << "</span></a><a href=\"" << displayName << "\">" << displayName << "</a></td>\n"
-         << "                        <td>" << dateStr << "</td>\n"
-         << "                        <td>" << sizeStr << "</td>\n"
-         << "                    </tr>\n";
+    html << "<tr>\n"
+         << "    <td><a href=\"" << displayName << "\" style=\"text-decoration: none;\"><span class=\"icon\">" << icon << "</span></a><a href=\"" << displayName << "\">" << displayName << "</a></td>\n"
+         << "    <td>" << dateStr << "</td>\n"
+         << "    <td>" << sizeStr << "</td>\n"
+         << "</tr>\n";
   }
 
-  closedir(dir); // CRITICAL: Prevent File Descriptor Leaks!
+  closedir(dir); 
 
-  html << "                </tbody>\n"
-       << "            </table>\n"
-       << "        </div>\n"
-       << "    </main>\n"
-       << "</body>\n"
-       << "</html>";
+  html << "</tbody> </table> </div> </main> </body> </html>";
 
   return html.str();
 }
