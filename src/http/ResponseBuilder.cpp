@@ -73,7 +73,7 @@ void ResponseBuilder::generateResponse(Client &client, const ServerConfig &serve
   std::string path = req.getRoutedPath();
 
   if (!path.empty() && path[path.length() - 1] == '/')
-    return buildAutoIndexResponse(path, req.getPath(), res);
+    return buildAutoIndexResponse(path, req.getPath(), res, serverCfg);
   else
     return buildStaticFileResponse(path, res, serverCfg);
 }
@@ -164,12 +164,12 @@ std::string ResponseBuilder::getMimeType(const std::string &path)
   return "application/octet-stream";
 }
 
-void ResponseBuilder::buildAutoIndexResponse(const std::string &physicalPath, const std::string &requestPath, HttpResponse &response)
+void ResponseBuilder::buildAutoIndexResponse(const std::string &physicalPath, const std::string &requestPath, HttpResponse &response , const ServerConfig &serverCfg)
 {
 std::string htmlBody = AutoIndexGenerator::generate(physicalPath, requestPath);
 
   if(htmlBody.empty())
-    return buildErrorResponse(403, response, ServerConfig()); // 403 Forbidden (Can't access directory)
+    return buildErrorResponse(403, response, serverCfg); 
 
   // 2. Format the HTTP Response
   response.setStatusCode(200);

@@ -242,7 +242,7 @@ void ServerManager::handleCgiOutput(int cgiFd)
   if (bytesRead > 0)
   {
     client.getCgiBuffer().append(buffer, bytesRead);
-    client.updateLastActiveTime();
+    // client.updateLastActiveTime(); //this line makes  problem in the cgi we need to invistigate  about it
   }
   else if (bytesRead == 0)
   {
@@ -308,6 +308,7 @@ void ServerManager::run()
         sendResponse(activeFd);
     }
 
+    //the logic of  the  time out  is need  to be in another  place  not in  here  but the first   then runes after  a  epool_wait
 
     for (std::map<int, int>::iterator it = cgiToClient.begin(); it != cgiToClient.end(); ++it)
     {

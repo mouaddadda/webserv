@@ -19,7 +19,7 @@ private:
 
   static void buildStaticFileResponse(const std::string &path, HttpResponse &response, const ServerConfig &serverCfg);
   static void buildDeleteResponse(const std::string &path, HttpResponse &response, const ServerConfig &serverCfg);
-  static void buildAutoIndexResponse(const std::string &physicalPath, const std::string &requestPath, HttpResponse &response);
+  static void buildAutoIndexResponse(const std::string &physicalPath, const std::string &requestPath, HttpResponse &response , const ServerConfig &serverCfg);
 
 public:
   static void generateResponse(Client &client, const ServerConfig &serverCfg, SessionManager &sessionManager);
