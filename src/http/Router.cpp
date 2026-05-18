@@ -210,7 +210,11 @@ void Router::resolveRoute(const HttpRequest &request, const ServerConfig &server
     std::string relative = url_path.substr(longest_match.length());
     std::string full_path;
 
-    if (relative.empty())
+    if (request.getMethod() == "DELETE" || longest_match == "/delete")
+    {
+        full_path = win_location->getRoot() + relative;
+    }
+    else if (relative.empty())
     {
         if (win_location->getAutoindex())
             full_path = win_location->getRoot() + "/" + win_location->getIndex();

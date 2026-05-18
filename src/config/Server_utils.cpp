@@ -1,8 +1,8 @@
 #include "ServerConfig.hpp"
 
 ServerConfig::ServerConfig() : listen(0),
-                               root(""),
-                               index(""),
+                               root("www"),
+                               index("index.html"),
                                client_max_body_size(0),
                                autoindex(false)
 {
