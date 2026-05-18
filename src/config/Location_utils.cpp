@@ -91,7 +91,7 @@ void LocationConfig::setReturn(long statusCode, const std::string &target)
 {
     returns[statusCode] = target;
 }
-// added this 
+
 void LocationConfig::applyServerDefaults(const ServerConfig &server)
 {
     if (root.empty())

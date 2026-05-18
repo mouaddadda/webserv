@@ -81,6 +81,7 @@ long set_body_size(std::string valueStr)
 {
     // default in megabytes we convert to bytes
     long body_size = converToInt(valueStr) * 1024 * 1024;
+    std::cout << "client_max_body_size set to: " << body_size << " bytes" << std::endl;
     return body_size;
 }
 

@@ -19,15 +19,25 @@ SRCS = $(SRC_DIR)/main.cpp $(HTTP_DIR)/HttpRequest.cpp $(HTTP_DIR)/HttpParser.cp
 
 OBJS = $(SRCS:.cpp=.o)
 
+%.o: %.cpp
+	@$(CXX) $(CXXFLAGS) -c $< -o $@
+	@echo "\033[32mCompiling $<...\033[0m"
+
 all : $(NAME)
 
 $(NAME) : $(OBJS)
-	$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
+	@$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
+	@echo "\033[32m\n=== Build Successful! ===\033[0m"
+	@echo "\033[36mTo test the program, run:\033[0m"
+	@echo "  ./$(NAME) conf/default.conf"
+	@echo "\033[32m=========================\n\033[0m"
+
+
 
 clean :
-	rm -f $(OBJS)
+	@rm -f $(OBJS)
 
 fclean : clean
-	rm -f $(NAME)
+	@rm -f $(NAME)
 
 re : fclean all
