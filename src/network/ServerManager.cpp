@@ -242,7 +242,7 @@ void ServerManager::handleCgiOutput(int cgiFd)
   if (bytesRead > 0)
   {
     client.getCgiBuffer().append(buffer, bytesRead);
-    // client.updateLastActiveTime(); //this line makes  problem in the cgi we need to invistigate  about it
+    // client.updateLastActiveTime(); //this line makes  problem in the cgi we need to invistigate (mouad)  about it
   }
   else if (bytesRead == 0)
   {
@@ -310,7 +310,7 @@ void ServerManager::run()
 
     //the logic of  the  time out  is need  to be in another  place  not in  here  but the first  run after  a  epool_wait
 
-    for (std::map<int, int>::iterator it = cgiToClient.begin(); it != cgiToClient.end(); ++it)
+    for (std::map<int, int>::iterator it = cgiToClient.begin(); it != cgiToClient.end(); )
     {
       
       int cgiFd = it->first;
@@ -319,7 +319,11 @@ void ServerManager::run()
       std::map<int, Client>::iterator clientIt = clients.find(clientFd);
       
       if (clientIt == clients.end())
+      {
+         std::map<int, int>::iterator to_erase = it++;
+         cgiToClient.erase(to_erase);
          continue;
+      }
       Client &cgiClient = clientIt->second;
 
       if (cgiClient.getIsCgi())
@@ -343,7 +347,8 @@ void ServerManager::run()
            epoll_ctl(epollFd, EPOLL_CTL_DEL, cgiFd, NULL);
           close(cgiFd);
 
-          // cgiToClient.erase(cgiFd);
+          std::map<int, int>::iterator to_erase = it++;
+          cgiToClient.erase(to_erase);
 
           ResponseBuilder::buildErrorResponse(504, cgiClient.getResponse(), listeningSockets[cgiClient.getServerListenFd()]);
 
@@ -356,8 +361,10 @@ void ServerManager::run()
           event.events = EPOLLOUT;
           event.data.fd = clientFd;
           epoll_ctl(epollFd, EPOLL_CTL_MOD, clientFd, &event);
+          continue;
         }
       }
+      ++it;
     }
   }
 };
