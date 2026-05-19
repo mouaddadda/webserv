@@ -26,24 +26,18 @@ void HttpParser::parse(HttpRequest &request)
     parseHeaders(request);
   if (request.getState() == BODY)
   {
-    BodyTracker &tracker = request.getTracker();
-
-    if (tracker.getType() == LENGTH && (tracker.getBytesReceived() + buffer.size()) > tracker.getContentLength())
-    {
-      request.setRouteStatusCode(400);
-      request.setHeader("Connection", "close");
-      request.setState(ERROR_STATE);
-      return;
-    }
 
     long limit = request.getMaxBodySize();
-    if (limit > 0 && (tracker.getBytesReceived() + buffer.size()) > static_cast<size_t>(limit))
+    if (limit > 0 && (request.getTracker().getBytesReceived() + buffer.size()) > static_cast<size_t>(limit))
     {
+      uploader.deleteFile();
+      buffer.clear();
       request.setRouteStatusCode(413);
       request.setHeader("Connection", "close");
       request.setState(ERROR_STATE);
       return;
     }
+
     parseBody(request);
   }
 }
@@ -64,18 +58,9 @@ void HttpParser::parseRequestLine(HttpRequest &request)
     return;
   }
 
-  if (parts[0] != "GET" && parts[0] != "POST" && parts[0] != "DELETE")
-  {
-    request.setRouteStatusCode(405);
-    request.setHeader("Connection", "close");
-    request.setState(ERROR_STATE);
-    return;
-  }
-
   if (parts[2] != "HTTP/1.1")
   {
     request.setRouteStatusCode(505);
-    request.setHeader("Connection", "close");
     request.setState(ERROR_STATE);
     return;
   }
@@ -109,7 +94,6 @@ void HttpParser::handleHeaderEnd(HttpRequest &request)
   if (request.getHeaders().find("Host") == request.getHeaders().end())
   {
     request.setRouteStatusCode(400);
-    request.setHeader("Connection", "close");
     request.setState(ERROR_STATE);
     return;
   }
@@ -295,8 +279,6 @@ bool HttpParser::processChunkData(HttpRequest &request)
     buffer.erase(0, toProcess);
   }
 
-  tracker.setBytesReceived(tracker.getBytesReceived() + toProcess);
-
   tracker.setCurrentChunkSize(needed - toProcess); //  here we  upladet how many  data  remain to process
 
   if (tracker.getCurrentChunkSize() == 0) // this  is  how chnuk  file is coming [Hex Size] + \r\n + [The Actual Data] + \r\n
@@ -397,7 +379,6 @@ void HttpParser::parseBoundary(HttpRequest &request)
   }
 
   buffer.erase(0, chunkHeaderEnd + 4);
-  tracker.setBytesReceived(tracker.getBytesReceived() + chunkHeaderEnd + 4); //  the boundry it  shold  be counted  as part of the request  counted lenght
   tracker.setParsingFileBody(true);
 }
 
@@ -411,11 +392,7 @@ void HttpParser::parseMultipartFileData(HttpRequest &request)
   if (endPos != std::string::npos)
   {
     uploader.writeData(buffer.data(), endPos);
-
-    tracker.setBytesReceived(tracker.getBytesReceived() + endPos);
-
     uploader.closeFile();
-
     buffer.erase(0, endPos + endBoundary.length());
 
     if (buffer.size() >= 2 && buffer.substr(0, 2) == "--") //  on the end of the form data  we get  the boudry  tex t but with extra --  in the end
@@ -432,9 +409,6 @@ void HttpParser::parseMultipartFileData(HttpRequest &request)
     {
       size_t toWrite = buffer.size() - endBoundary.length(); // the boundry always is in the end  so i extract  the remaining  data in the  start
       uploader.writeData(buffer.data(), toWrite);
-
-      tracker.setBytesReceived(tracker.getBytesReceived() + toWrite);
-
       buffer.erase(0, toWrite);
     }
   }

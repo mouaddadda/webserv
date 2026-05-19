@@ -1,6 +1,6 @@
 #include "ResponseBuilder.hpp"
 
-void ResponseBuilder::generateResponse(Client &client, const ServerConfig &serverCfg, SessionManager &sessionManager)
+void ResponseBuilder::generateResponse(Client &client, const ServerConfig &serverCfg , SessionManager &sessionManager)
 {
   HttpRequest &req = client.getRequest();
   HttpResponse &res = client.getResponse();
@@ -23,6 +23,7 @@ void ResponseBuilder::generateResponse(Client &client, const ServerConfig &serve
     sessionManager.setTheme(sessionId, clientTheme);
 
   res.addCookie("theme=" + sessionManager.getTheme(sessionId) + "; Path=/; Max-Age=3600");
+
 
   if (req.getRouteStatusCode() >= 300 && req.getRouteStatusCode() < 400)
   {
@@ -116,9 +117,6 @@ void ResponseBuilder::buildErrorResponse(int statusCode, HttpResponse &response,
 {
   response.setStatusCode(statusCode);
 
-  // If the request parser found an error that requires closing, ensure the header is there
-  response.setHeader("Connection", "close");
-
   const std::map<long, std::string> &errorPages = serverCfg.getErrorPages();
   std::map<long, std::string>::const_iterator it = errorPages.find(statusCode);
 
@@ -171,12 +169,12 @@ std::string ResponseBuilder::getMimeType(const std::string &path)
   return "application/octet-stream";
 }
 
-void ResponseBuilder::buildAutoIndexResponse(const std::string &physicalPath, const std::string &requestPath, HttpResponse &response, const ServerConfig &serverCfg)
+void ResponseBuilder::buildAutoIndexResponse(const std::string &physicalPath, const std::string &requestPath, HttpResponse &response , const ServerConfig &serverCfg)
 {
-  std::string htmlBody = AutoIndexGenerator::generate(physicalPath, requestPath);
+std::string htmlBody = AutoIndexGenerator::generate(physicalPath, requestPath);
 
-  if (htmlBody.empty())
-    return buildErrorResponse(403, response, serverCfg);
+  if(htmlBody.empty())
+    return buildErrorResponse(403, response, serverCfg); 
 
   // 2. Format the HTTP Response
   response.setStatusCode(200);
