@@ -168,7 +168,7 @@ void Client::processRequestData(ServerConfig &serverCfg)
   if (request.getRouteStatusCode() >= 400)
     return request.setState(ERROR_STATE);
 
-  long maxBodySize = serverCfg.getClientMaxBodySize();
+  long maxBodySize = router.getlocationBodySize();
   request.setMaxBodySize(maxBodySize);
 
   if (maxBodySize > 0 && request.getTracker().getContentLength() > static_cast<size_t>(maxBodySize))

@@ -24,6 +24,7 @@ private:
     // std::string error_path;
     std::string redirectUrl; // Added to handle 301/302 redirects
     std::string rootPath; // To store the root path for resolving relative paths
+    long locationBodySize;
 
     // Internal helper functions
     bool isMethodAllowed(const std::string &method, const LocationConfig &loc);
@@ -50,9 +51,9 @@ public:
     // Getters for Track B to consume
     const std::string &getPhysicalPath() const;
     const std::string &getrootPath() const;
+    long getlocationBodySize() const;
     int getStatusCode() const;
     const std::string &getRedirectUrl() const;
-    const std::string &getErrorPath() const;
     void setPhysicalPath(const std::string &path);
 };
 

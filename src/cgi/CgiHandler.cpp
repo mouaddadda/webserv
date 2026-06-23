@@ -52,6 +52,7 @@ void CgiHandler::_buildEnv(const HttpRequest &request)
     {
         std::string header_name = it->first;
         std::string header_value = it->second;
+
         env_vars.push_back("HTTP_" + header_name + "=" + header_value);
     }
 
@@ -60,8 +61,13 @@ void CgiHandler::_buildEnv(const HttpRequest &request)
     env_vars.push_back("SERVER_PROTOCOL=" + request.getVersion());
     env_vars.push_back("GATEWAY_INTERFACE=CGI/1.1");
     env_vars.push_back("SERVER_SOFTWARE=42WebServer/1.0");
+    env_vars.push_back("REQUEST_URI=" + request.getPath() + (request.getQuery().empty() ? "" : "?" + request.getQuery()));
+    env_vars.push_back("SCRIPT_NAME=" + request.getPath());
+    env_vars.push_back("PATH_INFO=" + request.getPath());
     env_vars.push_back("REDIRECT_STATUS=200");
     env_vars.push_back("SCRIPT_FILENAME=" + physical_path);
+
+
 
     _envp = new char *[env_vars.size() + 1];
     for (size_t i = 0; i < env_vars.size(); i++)
