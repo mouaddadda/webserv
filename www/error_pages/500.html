@@ -40,7 +40,6 @@
       };
     </script>
     <style>
-      /* Exact same White, Black, & Smooth Blue Variables */
       @layer base {
         :root {
           --background: 0 0% 100%;
@@ -90,7 +89,6 @@
   <body
     class="min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))] transition-colors duration-300 antialiased selection:bg-[hsl(var(--primary))] selection:text-[hsl(var(--primary-foreground))] flex flex-col"
   >
-    <!-- Top Navigation with Back Button -->
     <nav
       class="sticky top-0 z-50 w-full border-b border-[hsl(var(--border))] bg-[hsl(var(--background))]/95 backdrop-blur supports-[backdrop-filter]:bg-[hsl(var(--background))]/60"
     >
@@ -118,42 +116,36 @@
       </div>
     </nav>
 
-    <!-- Main Error Content -->
     <main
       class="container mx-auto px-4 py-16 flex-1 flex flex-col items-center justify-center"
     >
       <div class="w-full max-w-2xl text-center flex flex-col items-center">
-        <!-- Error Code Banner -->
         <div
-          class="inline-flex items-center rounded-full border border-[hsl(var(--border))] px-3 py-1 text-sm font-semibold text-[hsl(var(--foreground))] bg-[hsl(var(--muted))] mb-8 gap-2 shadow-sm"
+          class="inline-flex items-center rounded-full border border-[hsl(var(--border))] px-3 py-1 text-sm font-semibold text-[hsl(var(--foreground))] bg-[hsl(var(--muted))] mb-8 gap-2"
         >
           <i data-lucide="server-crash" class="w-4 h-4 text-orange-500"></i>
           Server Fault
         </div>
 
-        <!-- Massive 500 Text -->
         <h1
-          class="text-8xl sm:text-9xl font-extrabold tracking-tighter text-[hsl(var(--primary))] mb-4 drop-shadow-md"
+          class="text-8xl sm:text-9xl font-extrabold tracking-tighter text-[hsl(var(--primary))] mb-4 drop-"
         >
           500
         </h1>
 
-        <!-- Title -->
         <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
           Internal Server Error
         </h2>
 
-        <!-- Description -->
         <p class="text-lg text-[hsl(var(--muted-foreground))] mb-10 max-w-xl">
           The server encountered an unexpected condition that prevented it from
           fulfilling the request. This is usually due to a misconfiguration or a
           fatal crash in the CGI execution process.
         </p>
 
-        <!-- Action Button -->
         <a
           href="/"
-          class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90 h-11 px-8 gap-2 shadow-md"
+          class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90 h-11 px-8 gap-2"
         >
           <i data-lucide="home" class="w-4 h-4"></i> Return to Safety
         </a>
@@ -161,12 +153,11 @@
     </main>
 
     <script>
-      // Initialize Lucide Icons
       lucide.createIcons();
 
       window.onload = () => {
         const cookies = document.cookie.split(";");
-        let theme = "dark"; // default
+        let theme = "dark";
 
         for (let c of cookies) {
           const [key, val] = c.trim().split("=");

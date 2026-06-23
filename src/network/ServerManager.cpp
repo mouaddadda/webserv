@@ -2,7 +2,7 @@
 
 ServerManager::ServerManager(const std::vector<ServerConfig> &configs)
 {
-  epollFd = epoll_create(1); // create the kernel fd that  pointes to a  structure that holds a tree where the  kernel  can trak  the  other  clients  Sockets
+  epollFd = epoll_create(1);
   if (epollFd == -1)
     throw std::runtime_error("Failed to create epoll instance");
 
@@ -15,12 +15,12 @@ ServerManager::ServerManager(const std::vector<ServerConfig> &configs)
       int port = static_cast<int>(listenPorts[j]);
 
       std::string host = configs[i].getServerNames()[0];
-      
+
       int listenFd = Socket::setupListeningSocket(port, host);
-      
-      listeningSockets[listenFd] = configs[i]; // store  the  listning  sockets  so we can handel it  differntly then the client sockets
-      
-      struct epoll_event event;                // this  structure  is  used to  tell the kernel  what  events we want to  track for this fd
+
+      listeningSockets[listenFd] = configs[i];
+
+      struct epoll_event event;
       event.events = EPOLLIN;
       event.data.fd = listenFd;
 
@@ -30,7 +30,7 @@ ServerManager::ServerManager(const std::vector<ServerConfig> &configs)
         throw std::runtime_error("Fatal: Failed to add listening socket to epoll");
       }
 
-      std::cout << "Listening on http://" << host << ":" << port << " (FD: " << listenFd << ")" << std::endl;
+      std::cout << "Listening on http://" << host << ":" << port << std::endl;
     }
   }
 }
@@ -39,18 +39,18 @@ ServerManager::~ServerManager()
 {
 }
 
-// cgi handler  is  in  the  handleCgiOutput function
 void ServerManager::prepareResponse(Client &client)
 {
   ServerConfig &serverCfg = listeningSockets[client.getServerListenFd()];
-  ResponseBuilder::generateResponse(client, serverCfg,sessionManager);
+
+  ResponseBuilder::generateResponse(client, serverCfg, sessionManager);
 
   if (client.getIsCgi() && client.getCgiReadFd() != -1)
   {
     int cgiFd = client.getCgiReadFd();
 
     std::cout << "Prepared CGI response, now monitoring CGI FD " << cgiFd << " for output\n";
-   
+
     struct epoll_event event;
     event.events = EPOLLIN;
     event.data.fd = cgiFd;
@@ -60,12 +60,10 @@ void ServerManager::prepareResponse(Client &client)
       closeClientConnection(client.getFd());
     }
 
-   cgiToClient[cgiFd] = client.getFd();
-  
+    cgiToClient[cgiFd] = client.getFd();
   }
   else
   {
-
     struct epoll_event event;
     event.events = EPOLLOUT;
     event.data.fd = client.getFd();
@@ -192,6 +190,7 @@ void ServerManager::sendResponse(int fd)
   }
 }
 
+// cgi  handlers
 void parseCgiResponse(Client &client)
 {
   std::string rawOutput = client.getCgiBuffer();
@@ -209,7 +208,7 @@ void parseCgiResponse(Client &client)
       size_t lineEnd = headersPart.find("\r\n", pos);
       if (lineEnd == std::string::npos)
         lineEnd = headersPart.length();
-      
+
       std::string line = headersPart.substr(pos, lineEnd - pos);
       size_t colon = line.find(':');
       if (colon != std::string::npos)
@@ -226,10 +225,9 @@ void parseCgiResponse(Client &client)
   }
   else
   {
-      client.getResponse().setBody(rawOutput);
+    client.getResponse().setBody(rawOutput);
   }
 }
-
 
 void ServerManager::handleCgiOutput(int cgiFd)
 {
@@ -242,7 +240,6 @@ void ServerManager::handleCgiOutput(int cgiFd)
   if (bytesRead > 0)
   {
     client.getCgiBuffer().append(buffer, bytesRead);
-    // client.updateLastActiveTime(); //this line makes  problem in the cgi we need to invistigate (mouad)  about it
   }
   else if (bytesRead == 0)
   {
@@ -250,7 +247,7 @@ void ServerManager::handleCgiOutput(int cgiFd)
     epoll_ctl(epollFd, EPOLL_CTL_DEL, cgiFd, NULL);
 
     close(cgiFd);
-    
+
     cgiToClient.erase(cgiFd);
 
     int status = 0;
@@ -275,7 +272,85 @@ void ServerManager::handleCgiOutput(int cgiFd)
   }
 }
 
+void ServerManager::checkTimeouts()
+{
+  time_t currentTime = time(NULL);
 
+  std::map<int, Client>::iterator it = clients.begin();
+
+  while (it != clients.end())
+  {
+
+    Client &client = it->second;
+    HttpRequest &request = client.getRequest();
+
+    double idleTime = difftime(currentTime, client.getLastActiveTime());
+
+    bool shouldDisconnect = false;
+
+    if ((request.getState() == REQUEST_LINE || request.getState() == COMPLETE) && idleTime > KEEP_ALIVE_TIMEOUT)
+    {
+      shouldDisconnect = true;
+    }
+    else if (request.getState() == HEADERS && idleTime > HEADER_TIMEOUT)
+    {
+      std::cout << "[Timeout] Client " << client.getFd() << " header timeout." << std::endl;
+
+      request.setRouteStatusCode(408);
+
+      request.setState(ERROR_STATE);
+
+      prepareResponse(client);
+
+      client.updateLastActiveTime();
+    }
+    else if (request.getState() == BODY && idleTime > BODY_TIMEOUT)
+    {
+      std::cout << "[Timeout] Client " << client.getFd() << " body timeout." << std::endl;
+
+      request.setRouteStatusCode(408);
+
+      request.setState(ERROR_STATE);
+
+      prepareResponse(client);
+
+      client.updateLastActiveTime();
+    }
+    else if (client.getIsCgi() && idleTime > CGI_TIMEOUT_SECONDS)
+    {
+      std::cout << "[Timeout] Client " << client.getFd() << " CGI timeout. Sending 504." << std::endl;
+
+      int cgiFd = client.getCgiReadFd();
+      if (cgiFd != -1)
+      {
+        epoll_ctl(epollFd, EPOLL_CTL_DEL, cgiFd, NULL);
+        cgiToClient.erase(cgiFd);
+      }
+
+      client.clearCgi();
+
+      request.setRouteStatusCode(504);
+      request.setState(ERROR_STATE);
+      prepareResponse(client);
+
+      client.updateLastActiveTime();
+    }
+
+    if (shouldDisconnect)
+    {
+      epoll_ctl(epollFd, EPOLL_CTL_DEL, client.getFd(), NULL);
+      close(client.getFd());
+
+      std::map<int, Client>::iterator to_erase = it;
+      ++it;
+      clients.erase(to_erase);
+    }
+    else
+    {
+      ++it;
+    }
+  }
+}
 
 void ServerManager::run()
 {
@@ -284,7 +359,7 @@ void ServerManager::run()
 
   while (true)
   {
-    readyCount = epoll_wait(epollFd, events, MAX_EVENTS, 1000); // this is the epoll wait  for  any  action from any user then it  give you the list  of  all the active fds
+    readyCount = epoll_wait(epollFd, events, MAX_EVENTS, 1000);
     if (readyCount < 0)
       continue;
 
@@ -292,81 +367,17 @@ void ServerManager::run()
     {
       int activeFd = events[i].data.fd;
 
-      // if (events[i].events & (EPOLLERR | EPOLLHUP)) //to  handel  when a  client close  its  connection without  sending  a  request or  when  there is  an error in the connection
-      // {
-      //   closeClientConnection(activeFd);
-      //   continue;
-      // }
-
       if (isListeningSocket(activeFd))
         acceptNewConnection(activeFd);
       else if (isCgi_fd(activeFd))
         handleCgiOutput(activeFd);
-      else if (events[i].events & EPOLLIN) // here  we  use  the  bit  was  operators to  know  the correct  flag
+      else if (events[i].events & EPOLLIN)
         handleClientData(activeFd);
       else if (events[i].events & EPOLLOUT)
         sendResponse(activeFd);
+      else if (events[i].events & (EPOLLERR | EPOLLHUP)) // epoll error / hang up
+        closeClientConnection(activeFd);
     }
-
-    //the logic of  the  time out  is need  to be in another  place  not in  here  but the first  run after  a  epool_wait
-
-    for (std::map<int, int>::iterator it = cgiToClient.begin(); it != cgiToClient.end(); )
-    {
-      
-      int cgiFd = it->first;
-      int clientFd = it->second;
-
-      std::map<int, Client>::iterator clientIt = clients.find(clientFd);
-      
-      if (clientIt == clients.end())
-      {
-         std::map<int, int>::iterator to_erase = it++;
-         cgiToClient.erase(to_erase);
-         continue;
-      }
-      Client &cgiClient = clientIt->second;
-
-      if (cgiClient.getIsCgi())
-      {
-        
-        time_t current_time = time(NULL);
-        
-        if (current_time - cgiClient.getLastActiveTime() > CGI_TIMEOUT_SECONDS)
-        {
-          
-          std::cout << "CGI process for client FD " << clientFd << " timed out. Terminating CGI process.\n";
-          
-          pid_t cgiPid = cgiClient.getCgiPid();
-          
-          if (cgiPid > 0)
-           {
-             kill(cgiPid, SIGKILL);
-             waitpid(cgiPid, NULL, 0);
-           }
-          
-           epoll_ctl(epollFd, EPOLL_CTL_DEL, cgiFd, NULL);
-          close(cgiFd);
-
-          std::map<int, int>::iterator to_erase = it++;
-          cgiToClient.erase(to_erase);
-
-          ResponseBuilder::buildErrorResponse(504, cgiClient.getResponse(), listeningSockets[cgiClient.getServerListenFd()]);
-
-          cgiClient.setCgiPid(-1);
-          cgiClient.setCgiReadFd(-1);
-          cgiClient.setIsCgi(false);
-
-
-          struct epoll_event event;
-          event.events = EPOLLOUT;
-          event.data.fd = clientFd;
-          epoll_ctl(epollFd, EPOLL_CTL_MOD, clientFd, &event);
-          continue;
-        }
-      }
-      ++it;
-    }
+    checkTimeouts();
   }
 };
-
-

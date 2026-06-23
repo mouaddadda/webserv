@@ -136,13 +136,11 @@
         </p>
       </div>
 
-      <!-- Dashboard Grid -->
       <div
         class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-7xl"
       >
-        <!-- BLOCK 1: File Upload -->
         <div
-          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-sm flex flex-col"
+          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] flex flex-col"
         >
           <div class="flex flex-col space-y-1.5 p-6 pb-4">
             <h3
@@ -165,9 +163,8 @@
           </div>
         </div>
 
-        <!-- BLOCK 2: CGI Execution -->
         <div
-          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-sm flex flex-col"
+          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] flex flex-col"
         >
           <div class="flex flex-col space-y-1.5 p-6 pb-4">
             <h3
@@ -190,9 +187,8 @@
           </div>
         </div>
 
-        <!-- BLOCK 3: File Deletion -->
         <div
-          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-sm flex flex-col"
+          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] flex flex-col"
         >
           <div class="flex flex-col space-y-1.5 p-6 pb-4">
             <h3
@@ -215,9 +211,8 @@
           </div>
         </div>
 
-        <!-- BLOCK 4: Directory Indexing (/empty/) -->
         <div
-          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-sm flex flex-col"
+          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] flex flex-col"
         >
           <div class="flex flex-col space-y-1.5 p-6 pb-4">
             <h3
@@ -245,9 +240,8 @@
           </div>
         </div>
 
-        <!-- BLOCK 5: Session & Cookie Info -->
         <div
-          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-sm flex flex-col md:col-span-2 lg:col-span-4"
+          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] flex flex-col md:col-span-2 lg:col-span-4"
         >
           <div
             class="flex flex-col space-y-1.5 p-6 pb-4 border-b border-[hsl(var(--border))]"
@@ -270,9 +264,7 @@
                 <div
                   class="flex flex-col gap-2 font-mono text-sm"
                   id="cookie-display"
-                >
-                  <!-- Populated by JS -->
-                </div>
+                ></div>
               </div>
             </div>
           </div>
@@ -281,14 +273,12 @@
     </main>
 
     <script>
-      // Initialize Lucide Icons
       lucide.createIcons();
 
       function updateCookieDisplay() {
         const display = document.getElementById("cookie-display");
         if (!display) return;
 
-        // Read and parse all cookies
         const cookies = document.cookie.split(";");
         let themeVal = "none";
         let sessionVal = "none";
@@ -300,7 +290,6 @@
             sessionVal = trimmed.substring(11);
         });
 
-        // Update the UI
         display.innerHTML = `
                 <div class="flex items-center gap-2">
                     <span class="px-2 py-1 rounded bg-[hsl(var(--background))] border border-[hsl(var(--border))] text-[hsl(var(--foreground))] font-semibold">theme</span>
@@ -318,7 +307,6 @@
         const isDark = html.classList.contains("dark");
         const newTheme = isDark ? "light" : "dark";
 
-        // Toggle Tailwind Dark mode class
         if (newTheme === "dark") {
           html.classList.add("dark");
           document.getElementById("theme-icon-dark").classList.remove("hidden");
@@ -335,10 +323,9 @@
         updateCookieDisplay();
       }
 
-      // Run on page load
       window.onload = () => {
         const cookies = document.cookie.split(";");
-        let theme = "dark"; // default
+        let theme = "dark";
 
         for (let c of cookies) {
           const [key, val] = c.trim().split("=");

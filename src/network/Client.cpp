@@ -93,6 +93,39 @@ std::string &Client::getCgiBuffer()
   return cgi_output;
 }
 
+int Client::getCgiWriteFd() const
+{
+  return cgiWriteFd;
+}
+
+void Client::setCgiWriteFd(int fd)
+{
+  cgiWriteFd = fd;
+}
+
+void Client::clearCgi()
+{
+  if (cgiPid > 0)
+  {
+    kill(cgiPid, SIGKILL);
+    waitpid(cgiPid, NULL, 0);
+  }
+
+  if (cgiReadFd != -1)
+  {
+    close(cgiReadFd);
+  }
+  if (cgiWriteFd != -1)
+  {
+    close(cgiWriteFd);
+  }
+
+  cgiPid = -1;
+  cgiReadFd = -1;
+  cgiWriteFd = -1;
+  isCgi = false;
+}
+
 bool Client::readRequestData()
 {
   char buffer[SOCKET_READ_BUFFER_SIZE];
@@ -113,7 +146,7 @@ bool Client::readRequestData()
   updateLastActiveTime();
 
   std::vector<char> data(buffer, buffer + readedBytes);
-  
+
   parser.feed(data);
 
   return (true);

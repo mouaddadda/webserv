@@ -88,21 +88,19 @@ void HttpParser::parseRequestLine(HttpRequest &request)
 
 void HttpParser::handleHeaderEnd(HttpRequest &request)
 {
-  std::map<std::string, std::string> headers = request.getHeaders();
+  const std::map<std::string, std::string> &headers = request.getHeaders();
   BodyTracker &tracker = request.getTracker();
 
-  if (request.getHeaders().find("Host") == request.getHeaders().end())
+  if (headers.find("Host") == headers.end())
   {
     request.setRouteStatusCode(400);
     request.setState(ERROR_STATE);
     return;
   }
 
-  std::map<std::string, std::string>::iterator itC = headers.find("Cookie");
-
-  if (itC != headers.end())
+  if (headers.find("Cookie") != headers.end())
   {
-    std::vector<std::string> cookiePairs = stringSplit(itC->second, ";");
+    std::vector<std::string> cookiePairs = stringSplit(headers.find("Cookie")->second, ";");
     for (size_t i = 0; i < cookiePairs.size(); ++i)
     {
       std::string pair = cookiePairs[i];
@@ -117,33 +115,29 @@ void HttpParser::handleHeaderEnd(HttpRequest &request)
     }
   }
 
-  std::map<std::string, std::string>::iterator it = headers.find("Content-Type");
-  if (it != headers.end() && it->second.find("multipart/form-data") != std::string::npos)
+  if (headers.find("Content-Type") != headers.end() && headers.find("Content-Type")->second.find("multipart/form-data") != std::string::npos)
   {
     tracker.setHasBoundary(true);
-    size_t boundaryPos = it->second.find("boundary=");
+    size_t boundaryPos = headers.find("Content-Type")->second.find("boundary=");
     if (boundaryPos != std::string::npos)
-      tracker.setBoundary(it->second.substr(boundaryPos + 9)); // if  there  is  a  boundary we  save it on the  tracker the number 9  is the lenght of the word 'boundary='
+      tracker.setBoundary(headers.find("Content-Type")->second.substr(boundaryPos + 9));
     else
-      return request.setState(ERROR_STATE); // if  not  header  error
+      return request.setState(ERROR_STATE), request.setRouteStatusCode(400);
   }
 
-  std::map<std::string, std::string>::iterator teIt = headers.find("Transfer-Encoding");
-  std::map<std::string, std::string>::iterator clIt = headers.find("Content-Length");
-
-  if (teIt != headers.end() && teIt->second.find("chunked") != std::string::npos)
+  if (headers.find("Transfer-Encoding") != headers.end() && headers.find("Transfer-Encoding")->second.find("chunked") != std::string::npos)
   {
     tracker.setType(CHUNKED);
   }
-  else if (clIt != headers.end())
+  else if (headers.find("Content-Length") != headers.end())
   {
     char *endptr;
     tracker.setType(LENGTH);
-    const std::string &clStr = clIt->second;
+    const std::string &clStr = headers.find("Content-Length")->second;
     tracker.setContentLength(std::strtoul(clStr.c_str(), &endptr, 10));
 
     if (*endptr != '\0' || clStr.c_str() == endptr)
-      return request.setState(ERROR_STATE);
+      return request.setState(ERROR_STATE), request.setRouteStatusCode(400);
   }
   else
   {
@@ -184,6 +178,27 @@ void HttpParser::parseHeaders(HttpRequest &request)
   }
 }
 
+void HttpParser::prepareBodyDestination(HttpRequest &request, const std::string &rootPath)
+{
+  BodyTracker &tracker = request.getTracker();
+
+  if (tracker.getHasBoundary())
+    return request.setSavedFilePath(rootPath);
+
+  std::map<std::string, std::string> headers = request.getHeaders();
+
+  std::string ext = ".txt";
+
+  if (headers.find("Content-Type") != headers.end())
+    ext = uploader.extractExtension(headers["Content-Type"]);
+
+  std::string safePath = uploader.buildUniquePath(rootPath, "", ext);
+
+  request.setSavedFilePath(safePath);
+  if (!uploader.openFile(safePath))
+    return request.setState(ERROR_STATE), request.setRouteStatusCode(400);
+}
+
 void HttpParser::parseBody(HttpRequest &request)
 {
   BodyTracker &tracker = request.getTracker();
@@ -200,104 +215,75 @@ void HttpParser::parseBody(HttpRequest &request)
     request.setState(COMPLETE);
 }
 
-void HttpParser::prepareBodyDestination(HttpRequest &request, const std::string &rootPath)
+void HttpParser::parseMultipartBody(HttpRequest &request)
 {
   BodyTracker &tracker = request.getTracker();
 
-  if (tracker.getHasBoundary())
-    return request.setSavedFilePath(rootPath);
+  if (!tracker.getParsingFileBody())
+    parseBoundary(request);
 
-  std::map<std::string, std::string> headers = request.getHeaders();
-
-  std::string ext = ".bin";
-
-  if (headers.find("Content-Type") != headers.end())
-    ext = uploader.extractExtension(headers["Content-Type"]);
-
-  std::string safePath = uploader.buildUniquePath(rootPath, "", ext);
-
-  request.setSavedFilePath(safePath);
-  if (!uploader.openFile(safePath))
-    return request.setState(ERROR_STATE);
+  if (tracker.getParsingFileBody())
+    parseMultipartFileData(request);
 }
 
-// this to  extract  the coming  chunk  size
-bool HttpParser::processChunkSize(HttpRequest &request)
+void HttpParser::parseBoundary(HttpRequest &request)
 {
   BodyTracker &tracker = request.getTracker();
 
-  size_t pos = buffer.find("\r\n");
+  size_t chunkHeaderEnd = buffer.find("\r\n\r\n");
+  if (chunkHeaderEnd == std::string::npos)
+    return;
 
-  if (pos == std::string::npos)
-    return false; // still we  didint  get the full data to extract  the hexa size
+  std::string subHeader = buffer.substr(0, chunkHeaderEnd);
+  size_t filePos = subHeader.find("filename=\"");
 
-  std::string chunkSizeStr = buffer.substr(0, pos);
-
-  char *endptr; // we need this var  to know wher its  stops converting to  int
-
-  size_t size = std::strtoul(chunkSizeStr.c_str(), &endptr, 16); // with this function we  can  convert  from hexa  to decimal number
-
-  if (*endptr != '\0' && *endptr != '\r' && *endptr != ' ')
+  if (filePos != std::string::npos)
   {
-    request.setRouteStatusCode(400);
-    request.setState(ERROR_STATE);
-    return false;
+    size_t start = filePos + 10;
+    size_t end = subHeader.find("\"", start);
+
+    std::string fileName = "";
+
+    if (end != std::string::npos)
+      fileName = subHeader.substr(start, end - start);
+
+    uploader.openFile(FileUploader::buildUniquePath(request.getSavedFilePath(), fileName, ".txt"));
   }
 
-  tracker.setCurrentChunkSize(size);
-  tracker.setWaitingForChunkSize(false);
-  buffer.erase(0, pos + 2);
-
-  if (size == 0)
-  {
-    if (buffer.size() >= 2 && buffer.substr(0, 2) == "\r\n")
-      buffer.erase(0, 2);
-    tracker.setComplete(true);
-    if (!tracker.getHasBoundary())
-      uploader.closeFile();
-    return false;
-  }
-  return true;
+  buffer.erase(0, chunkHeaderEnd + 4);
+  tracker.setParsingFileBody(true);
 }
 
-// this  to  extract  the  coming chunk  data
-bool HttpParser::processChunkData(HttpRequest &request)
+void HttpParser::parseMultipartFileData(HttpRequest &request)
 {
   BodyTracker &tracker = request.getTracker();
+  std::string endBoundary = "\r\n--" + tracker.getBoundary();
 
-  size_t needed = tracker.getCurrentChunkSize();
-  size_t available = buffer.size();
+  size_t endPos = buffer.find(endBoundary);
 
-  if (available == 0)
-    return false; // nothing in the buffer  yet  then wait fro more data
-
-  size_t toProcess = std::min(needed, available); // this  to get the correct  value  if ther  is only 2000  in buffer  and the nedded is 8000  then we shold only parse the 2000 so we  dont  SEGV  when we  try to acces to read  8000
-
-  if (!tracker.getHasBoundary())
+  if (endPos != std::string::npos)
   {
-    uploader.writeData(buffer.data(), toProcess);
-    buffer.erase(0, toProcess);
-  }
+    uploader.writeData(buffer.data(), endPos);
+    uploader.closeFile();
+    buffer.erase(0, endPos + endBoundary.length());
 
-  tracker.setCurrentChunkSize(needed - toProcess); //  here we  upladet how many  data  remain to process
-
-  if (tracker.getCurrentChunkSize() == 0) // this  is  how chnuk  file is coming [Hex Size] + \r\n + [The Actual Data] + \r\n
-  {
-    if (buffer.size() >= 2)
+    if (buffer.size() >= 2 && buffer.substr(0, 2) == "--") //  on the end of eash part  in the form data  we get  the boudry  text but with extra --  in the end
     {
-      if (buffer.substr(0, 2) != "\r\n")
-      {
-        request.setState(ERROR_STATE);
-        return false;
-      }
-      buffer.erase(0, 2);
-      tracker.setWaitingForChunkSize(true); // now  its the end of a  chunk  we  sit  it tru to read the nex t chunk
-      return true;
+      request.setState(COMPLETE);
+      buffer.clear();
     }
-    return false; //  we shold wait  fot the \r\n to come
+    else
+      tracker.setParsingFileBody(false); //  we reset it to false  so  we  can handel  if ther  is  another file on the same multipart  data
   }
-
-  return true;
+  else
+  {
+    if (buffer.size() > endBoundary.length()) // here  i check if ther  is data long then  the bondary
+    {
+      size_t toWrite = buffer.size() - endBoundary.length(); // the boundry always is in the end  so i extract  the remaining  data in the  start
+      uploader.writeData(buffer.data(), toWrite);
+      buffer.erase(0, toWrite);
+    }
+  }
 }
 
 void HttpParser::parseChunkedBody(HttpRequest &request)
@@ -319,7 +305,80 @@ void HttpParser::parseChunkedBody(HttpRequest &request)
   }
 }
 
-// in case  ther  is  a  content  length
+bool HttpParser::processChunkSize(HttpRequest &request)
+{
+  BodyTracker &tracker = request.getTracker();
+
+  size_t pos = buffer.find("\r\n");
+
+  if (pos == std::string::npos)
+    return false; // still we  didint  get the full data to extract  the hexa size
+
+  std::string chunkSizeStr = buffer.substr(0, pos);
+
+  char *endptr = NULL;
+
+  size_t size = std::strtoul(chunkSizeStr.c_str(), &endptr, 16);
+
+  if (*endptr != '\0' && *endptr != '\r' && *endptr != ' ')
+  {
+    request.setRouteStatusCode(400);
+    request.setState(ERROR_STATE);
+    return false;
+  }
+
+  tracker.setCurrentChunkSize(size);
+  tracker.setWaitingForChunkSize(false);
+  buffer.erase(0, pos + 2);
+
+  if (size == 0)
+  {
+    if (buffer.size() >= 2 && buffer.substr(0, 2) == "\r\n")
+      buffer.erase(0, 2);
+    tracker.setComplete(true);
+    uploader.closeFile();
+    return false;
+  }
+  return true;
+}
+
+bool HttpParser::processChunkData(HttpRequest &request)
+{
+  BodyTracker &tracker = request.getTracker();
+
+  size_t needed = tracker.getCurrentChunkSize();
+  size_t available = buffer.size();
+
+  if (available == 0)
+    return false;
+
+  size_t toProcess = std::min(needed, available);
+
+  uploader.writeData(buffer.data(), toProcess);
+  buffer.erase(0, toProcess);
+
+  tracker.setCurrentChunkSize(needed - toProcess);
+
+  if (tracker.getCurrentChunkSize() == 0)
+  {
+    if (buffer.size() >= 2)
+    {
+      if (buffer.substr(0, 2) != "\r\n")
+      {
+        request.setState(ERROR_STATE);
+        request.setRouteStatusCode(400);
+        return false;
+      }
+      buffer.erase(0, 2);
+      tracker.setWaitingForChunkSize(true);
+      return true;
+    }
+    return false;
+  }
+
+  return true;
+}
+
 void HttpParser::parseLengthBody(HttpRequest &request)
 {
   BodyTracker &tracker = request.getTracker();
@@ -330,97 +389,14 @@ void HttpParser::parseLengthBody(HttpRequest &request)
 
   if (toProcess > 0)
   {
-    if (!tracker.getHasBoundary())
-    {
-      uploader.writeData(buffer.data(), toProcess);
-      buffer.erase(0, toProcess);
-    }
-    tracker.setBytesReceived(tracker.getBytesReceived() + toProcess); // here we  save  how  many  data  we have procces  until now
+    uploader.writeData(buffer.data(), toProcess);
+    buffer.erase(0, toProcess);
+    tracker.setBytesReceived(tracker.getBytesReceived() + toProcess);
   }
 
   if (tracker.getBytesReceived() >= tracker.getContentLength())
   {
     tracker.setComplete(true);
-
-    if (!tracker.getHasBoundary())
-      uploader.closeFile();
-  }
-}
-
-// related  to  parsing the  form multi part
-void HttpParser::parseBoundary(HttpRequest &request)
-{
-  BodyTracker &tracker = request.getTracker();
-
-  size_t chunkHeaderEnd = buffer.find("\r\n\r\n");
-  if (chunkHeaderEnd == std::string::npos)
-    return;
-
-  std::string subHeader = buffer.substr(0, chunkHeaderEnd);
-  size_t filePos = subHeader.find("filename=\"");
-
-  std::cout << "Subheader: " << subHeader << std::endl;
-
-  if (filePos != std::string::npos)
-  {
-    size_t start = filePos + 10;
-    size_t end = subHeader.find("\"", start);
-
-    std::string fileName = "";
-
-    if (end != std::string::npos)
-      fileName = subHeader.substr(start, end - start);
-
-    std::cout << "Filename: " << fileName << std::endl;
-
-    std::cout << "file path: " << FileUploader::buildUniquePath(request.getSavedFilePath(), fileName, ".bin") << std::endl;
-
-    uploader.openFile(FileUploader::buildUniquePath(request.getSavedFilePath(), fileName, ".bin"));
-  }
-
-  buffer.erase(0, chunkHeaderEnd + 4);
-  tracker.setParsingFileBody(true);
-}
-
-void HttpParser::parseMultipartFileData(HttpRequest &request)
-{
-  BodyTracker &tracker = request.getTracker();
-  std::string endBoundary = "\r\n--" + tracker.getBoundary();
-
-  size_t endPos = buffer.find(endBoundary);
-
-  if (endPos != std::string::npos)
-  {
-    uploader.writeData(buffer.data(), endPos);
     uploader.closeFile();
-    buffer.erase(0, endPos + endBoundary.length());
-
-    if (buffer.size() >= 2 && buffer.substr(0, 2) == "--") //  on the end of the form data  we get  the boudry  tex t but with extra --  in the end
-    {
-      request.setState(COMPLETE);
-      buffer.clear();
-    }
-    else
-      tracker.setParsingFileBody(false); //  we reset it to 0  so  we  can handel  if ther  is  another file on the same multipart  data
   }
-  else
-  {
-    if (buffer.size() > endBoundary.length()) // here  i check if ther  is data long then  the bondary
-    {
-      size_t toWrite = buffer.size() - endBoundary.length(); // the boundry always is in the end  so i extract  the remaining  data in the  start
-      uploader.writeData(buffer.data(), toWrite);
-      buffer.erase(0, toWrite);
-    }
-  }
-}
-
-void HttpParser::parseMultipartBody(HttpRequest &request)
-{
-  BodyTracker &tracker = request.getTracker();
-
-  if (!tracker.getParsingFileBody())
-    parseBoundary(request);
-
-  if (tracker.getParsingFileBody())
-    parseMultipartFileData(request);
 }

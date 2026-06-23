@@ -31,8 +31,10 @@ void HttpResponse::clear()
 {
   statusCode = 200;
   statusMessage.clear();
+
   headers.clear();
   responseBuffer.clear();
+
   bytesSent = 0;
   totalBytesToSend = 0;
   isReady = false;
@@ -62,6 +64,8 @@ std::string HttpResponse::getDefaultStatusMessage(int code) const
     return "Not Found";
   case 405:
     return "Method Not Allowed";
+  case 408:
+    return "Request Timeout";
   case 413:
     return "Payload Too Large";
   case 500:
@@ -154,7 +158,9 @@ bool HttpResponse::openFileStream(const std::string &path)
 {
   if (fileStream.is_open())
     fileStream.close();
+
   fileStream.open(path.c_str(), std::ios::binary);
+
   return fileStream.is_open();
 }
 
@@ -204,6 +210,8 @@ void HttpResponse::buildResponseBuffer()
   responseBuffer.insert(responseBuffer.begin(), headerStr.begin(), headerStr.end());
 
   totalBytesToSend = responseBuffer.size();
+
   bytesSent = 0;
+
   isReady = true;
 }
