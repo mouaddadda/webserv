@@ -21,7 +21,6 @@ void CgiHandler::handleCgiRequest(const HttpRequest &request, Client &client, co
 
 void CgiHandler::init(const HttpRequest &request, const std::string &physical_path, const std::string &exec_path)
 {
-
     this->physical_path = physical_path;
     this->_executable_path = exec_path;
     this->_request_method = request.getMethod();

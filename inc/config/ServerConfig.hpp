@@ -55,10 +55,5 @@ public:
     std::vector<ServerConfig> &getServers() { return servers; }
     const std::vector<ServerConfig> &getServers() const { return servers; }
     void addServer(const ServerConfig &serverConfig) { servers.push_back(serverConfig); }
-
-
     void parse_config(std::string configContent);
-    void print_servers() const;
-
-
 };

@@ -69,7 +69,6 @@ long set_body_size(std::string valueStr)
 {
     // default in megabytes we convert to bytes
     long body_size = converToInt(valueStr) * 1024 * 1024;
-    std::cout << "client_max_body_size set to: " << body_size << " bytes" << std::endl;
     return body_size;
 }
 
@@ -238,76 +237,6 @@ void Server::parse_config(std::string configContent)
         else
             throw std::invalid_argument("Error: unknown directive: ");
     }
-}
-
-void Server::print_servers() const
-{
-    std::cout << "=========== Parsed Servers ===========" << std::endl;
-    std::cout << "Total servers: " << getServers().size() << std::endl;
-
-    for (size_t i = 0; i < getServers().size(); ++i)
-    {
-        const ServerConfig &cfg = getServers()[i];
-        std::cout << "-- server[" << i << "] --" << std::endl;
-        std::cout << "listen: " ;
-        std::vector<long> portname = cfg.getListen();
-        for (size_t i = 0; i < portname.size(); i++)
-        {
-            std::cout << portname[i] << " ";
-        }
-        std::cout << std::endl;
-
-
-        std::cout << "root: " << cfg.getRoot() << std::endl;
-        std::cout << "index: " << cfg.getIndex() << std::endl;
-        std::cout << "client_max_body_size: " << cfg.getClientMaxBodySize() << std::endl;
-        std::cout << "autoindex: " << (cfg.getAutoindex() ? "on" : "off") << std::endl;
-
-        std::cout << "host: " << cfg.getHost() << std::endl;;
-        
-
-        std::cout << "error_page:" << std::endl;
-        std::map<long, std::string>::const_iterator errIt;
-        for (errIt = cfg.getErrorPages().begin(); errIt != cfg.getErrorPages().end(); ++errIt)
-        {
-            std::cout << "  " << errIt->first << " -> " << errIt->second << std::endl;
-        }
-
-        std::cout << "locations: " << cfg.getLocations().size() << std::endl;
-        for (size_t j = 0; j < cfg.getLocations().size(); ++j)
-        {
-            const LocationConfig &loc = cfg.getLocations()[j];
-            std::cout << "  location[" << j << "] path: " << loc.getLocationType() << std::endl;
-            std::cout << "  root: " << loc.getRoot() << std::endl;
-            std::cout << "  index: " << loc.getIndex() << std::endl;
-            std::cout << "  client_max_body_size: " << loc.getClientMaxBodySize() << std::endl;
-            std::cout << "  autoindex: " << (loc.getAutoindex() ? "on" : "off") << std::endl;
-
-            std::cout << "  allow_methods: ";
-            std::vector<std::string>::const_iterator methodIt;
-            for (methodIt = loc.getAllowMethods().begin(); methodIt != loc.getAllowMethods().end(); ++methodIt)
-            {
-                std::cout << *methodIt << " ";
-            }
-            std::cout << std::endl;
-
-            std::cout << "  cgi: ";
-            std::map<std::string, std::string>::const_iterator cgii;
-            for (cgii = loc.getCgiPass().begin(); cgii != loc.getCgiPass().end(); ++cgii)
-            {
-                std::cout << cgii->first << "->" << cgii->second << " ";
-            }
-            std::cout << std::endl;
-
-            std::cout << "returns:" << std::endl;
-            std::map<long, std::string>::const_iterator retur;
-            for (retur = loc.getReturns().begin(); retur != loc.getReturns().end(); ++retur)
-            {
-                std::cout << "  " << retur->first << " -> " << retur->second << std::endl;
-            }
-        }
-    }
-    std::cout << "======================================" << std::endl;
 }
 
 std::string ServerConfig::getCustomErrorPage(int statusCode) const

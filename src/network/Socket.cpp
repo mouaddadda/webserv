@@ -53,57 +53,6 @@ int Socket::setupListeningSocket(int port, const std::string& host) {
     return fd_Server;
 }
 
-// int Socket::setupListeningSocket(int port, const std::string& host) {
-
-//     struct sockaddr_in address;
-
-//     memset(&address, 0, sizeof(address));
-
-//     int fd_Server = socket(AF_INET, SOCK_STREAM, 0);
-//     if (fd_Server == -1)
-//         throw std::invalid_argument("Error: with socket creation.");
-    
-//     // 2. Set options
-//     int opt = 1;
-//     if (setsockopt(fd_Server, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) == -1) {
-
-//         close(fd_Server);
-//         throw std::invalid_argument("Error: with set options Failed.");
-//     }
-
-//     in_addr_t ip = inet_addr(host.c_str());
-//     if (ip != INADDR_NONE) {
-//         address.sin_addr.s_addr = ip;
-//         std::cout << "\n\nBinding to specific IP: " << host << std::endl;
-//     }
-//     else {
-//         address.sin_addr.s_addr = INADDR_ANY;
-//     }
-//     address.sin_family = AF_INET;
-//     address.sin_port = htons(port);
-    
-//     if (bind(fd_Server, (struct sockaddr *)&address, sizeof(address)) == -1) {
-//         close(fd_Server);
-//         throw std::invalid_argument("Error: Bind failed. Port in use?");
-
-//     }
-
-//     if (listen(fd_Server, SOMAXCONN) == -1) { // SOMAXCONN : usually 128 or more
-//         close(fd_Server);
-//         throw std::invalid_argument("Error: Listen failed");
-//     }
-
-//     // ADD THIS: Set socket to non-blocking mode for epoll/poll
-// // If you don't set listening socket to non-blocking, accept() could block your entire event loop.
-//     if (fcntl(fd_Server, F_SETFL, O_NONBLOCK) == -1) {
-//         close(fd_Server);
-//         throw std::invalid_argument("Error: Failed to set socket to non-blocking");
-//     }
-
-//     return fd_Server;
-// }
-
- 
 int Socket::acceptNewClient(int listeningFd) {
     struct sockaddr_in client_addr;
     socklen_t client_len = sizeof(client_addr);
