@@ -4,6 +4,9 @@
 #include <netdb.h>
 #include <unistd.h>
 #include <iostream>
+#include <string.h>
+#include <arpa/inet.h>
+#include <fcntl.h>
 
 class Socket {
 public:

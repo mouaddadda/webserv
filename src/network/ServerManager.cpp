@@ -14,7 +14,7 @@ ServerManager::ServerManager(const std::vector<ServerConfig> &configs)
     {
       int port = static_cast<int>(listenPorts[j]);
 
-      std::string host = configs[i].getServerNames()[0];
+      std::string host = configs[i].getHost();
 
       int listenFd = Socket::setupListeningSocket(port, host);
 
