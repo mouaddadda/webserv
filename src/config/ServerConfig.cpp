@@ -38,18 +38,6 @@ void parse_port(std::string valueStr, ServerConfig &SrvConfig)
             throw std::invalid_argument("Error: Port is not Valid!");
         SrvConfig.setListen(port);
     }
-
-}
-
-void parse_server_name(std::string valueStr, ServerConfig &SrvConfig)
-{
-    std::stringstream ss(valueStr);
-    std::string address;
-
-    while (ss >> address)
-    {
-        SrvConfig.addServerName(address);
-    }
 }
 
 bool isInteger(const std::string &s)
@@ -92,34 +80,29 @@ void parse_error_pages(std::string valueStr, ServerConfig &SrvConfig)
     std::string token;
 
     while (ss >> token)
-    {
         tokens.push_back(token);
-    }
 
     if (tokens.size() < 2)
-    {
         throw std::invalid_argument("Error: Invalid error_page directive");
-    }
 
     std::string path = tokens[tokens.size() - 1];
     if (isInteger(path))
-    {
         throw std::invalid_argument("Error: Invalid error_page path");
-    }
+
     for (size_t i = 0; i < tokens.size() - 1; i++)
     {
         if (!isInteger(tokens[i]))
-        {
             throw std::invalid_argument("Error: Invalid error code in error_page");
-        }
-
         long status_code = converToInt(tokens[i]);
         if (status_code < 300 || status_code > 599)
-        {
             throw std::invalid_argument("Error: Error code out of range in error_page");
-        }
         SrvConfig.setErrorPage(status_code, path);
     }
+}
+
+void parse_host(std::string valueStr, ServerConfig &SrvConfig)
+{
+    SrvConfig.addServerName(parse_key_value(valueStr));
 }
 
 std::string parse_key_value(std::string valueStr)
@@ -128,9 +111,9 @@ std::string parse_key_value(std::string valueStr)
     std::string leftover;
     std::stringstream ss(valueStr);
 
-    ss >> value; // index.htl
+    ss >> value;
 
-    if (ss >> leftover) // somethings else
+    if (ss >> leftover)
         throw std::invalid_argument("Error: contains more than one argument");
 
     return value;
@@ -139,37 +122,21 @@ std::string parse_key_value(std::string valueStr)
 bool server_directive_helper(std::string value, std::string directive, ServerConfig &SrvConfig)
 {
     if (directive == "listen")
-    {
         parse_port(value, SrvConfig);
-    }
-    else if (directive == "server_name")
-    {
-        parse_server_name(value, SrvConfig);
-    }
+    else if (directive == "host")
+        parse_host(value, SrvConfig);
     else if (directive == "root")
-    {
         SrvConfig.setRoot(parse_key_value(value));
-    }
     else if (directive == "index")
-    {
         SrvConfig.setIndex(parse_key_value(value));
-    }
     else if (directive == "client_max_body_size")
-    {
         SrvConfig.setClientMaxBodySize(set_body_size(value));
-    }
     else if (directive == "error_page")
-    {
         parse_error_pages(value, SrvConfig);
-    }
     else if (directive == "autoindex")
-    {
         SrvConfig.setAutoindex(check_autoindex(value));
-    }
     else
-    {
         return 0;
-    }
     return 1;
 }
 
@@ -180,8 +147,8 @@ static bool parse_server_directive(std::ifstream &file, Server &serverObj)
 
     while (std::getline(file, line))
     {
-        std::string all_keyword = trimLine(trimComment(line)); // "listen 8080;"
-        if (all_keyword.empty())                               // found nothing or #
+        std::string all_keyword = trimLine(trimComment(line));
+        if (all_keyword.empty())        
             continue;
         else if (all_keyword == "{")
         {
@@ -197,7 +164,7 @@ static bool parse_server_directive(std::ifstream &file, Server &serverObj)
         if (braces_counter > 1 || braces_counter < 0)
             throw std::invalid_argument("Error: found more than one { or }");
 
-        std::string::size_type pos = all_keyword.find(" "); // "listen  pos  8080;"
+        std::string::size_type pos = all_keyword.find(" ");
         std::string::size_type last_pos = all_keyword.find(";");
         if (pos == std::string::npos)
             return 0;
@@ -208,23 +175,19 @@ static bool parse_server_directive(std::ifstream &file, Server &serverObj)
             if (directive == "location")
             {
                 if (!isValidLocationHeader(all_keyword, SrvConfig, file))
-                {
                     return 0;
-                }
                 continue;
             }
             return 0;
         }
-        std::string after_demicolon = trimLine(all_keyword.substr(last_pos + 1)); // ; after it
+        std::string after_demicolon = trimLine(all_keyword.substr(last_pos + 1));
         if (!after_demicolon.empty())
             return 0;
-        std::string value = trimLine(all_keyword.substr(pos + 1, last_pos - (pos + 1))); // 8080
-        if (value.empty())                                                               // cases (if only key found like (listen ;))
+        std::string value = trimLine(all_keyword.substr(pos + 1, last_pos - (pos + 1)));
+        if (value.empty())                                                              
             return 0;
         if (!server_directive_helper(value, directive, SrvConfig))
-        {
             return 0;
-        }
     }
     if (braces_counter != 0)
         return 0;
@@ -233,13 +196,13 @@ static bool parse_server_directive(std::ifstream &file, Server &serverObj)
 
 int isValidServerHeader(const std::string &line)
 {
-    std::string all_keywords = trimLine(trimComment(line)); // "         #     "
+    std::string all_keywords = trimLine(trimComment(line));
     if (all_keywords.empty())
         return 2;
 
     std::string::size_type pos = all_keywords.find("{");
     if (pos == std::string::npos)
-        return 1; // server    --> and the { is on the other line
+        return 1;
 
     std::string keyword_left = trimLine(all_keywords.substr(0, pos));
     if (keyword_left != "server")
@@ -248,44 +211,32 @@ int isValidServerHeader(const std::string &line)
     std::string brace_right = trimLine(all_keywords.substr(pos + 1));
     if (!brace_right.empty())
         return 0;
-
-    braces_counter++; // means we found brace
-
+    braces_counter++;
     return 1;
 }
 
 void Server::parse_config(std::string configContent)
 {
-
     std::ifstream file(configContent.c_str());
     if (!file.is_open())
-    {
         throw std::invalid_argument("Error: Could not open configuration file");
-    }
 
     std::string line;
     while (std::getline(file, line))
     {
         if (line.empty() || line[0] == '#')
-        {
             continue;
-        }
-        int result = isValidServerHeader(line); // found {
+        int result = isValidServerHeader(line);
         if (result == 2)
-        { // found comment only #
             continue;
-        }
+
         if (result == 1)
         {
             if (!parse_server_directive(file, *this))
-            {
                 throw std::invalid_argument("Error: invalid directive");
-            }
         }
         else
-        {
             throw std::invalid_argument("Error: unknown directive: ");
-        }
     }
 }
 
@@ -312,13 +263,8 @@ void Server::print_servers() const
         std::cout << "client_max_body_size: " << cfg.getClientMaxBodySize() << std::endl;
         std::cout << "autoindex: " << (cfg.getAutoindex() ? "on" : "off") << std::endl;
 
-        std::cout << "server_name: ";
-        std::vector<std::string>::const_iterator nameIt;
-        for (nameIt = cfg.getServerNames().begin(); nameIt != cfg.getServerNames().end(); ++nameIt)
-        {
-            std::cout << *nameIt << " ";
-        }
-        std::cout << std::endl;
+        std::cout << "host: " << cfg.getHost() << std::endl;;
+        
 
         std::cout << "error_page:" << std::endl;
         std::map<long, std::string>::const_iterator errIt;
@@ -371,5 +317,5 @@ std::string ServerConfig::getCustomErrorPage(int statusCode) const
     if (it != error_page.end())
         return it->second;
 
-    return "/www/errors/default_error.html";
+    return "";
 }

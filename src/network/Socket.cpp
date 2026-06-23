@@ -1,56 +1,107 @@
 #include "Socket.hpp"
+#include <sstream>
 
 int Socket::setupListeningSocket(int port, const std::string& host) {
+    struct addrinfo hints, *res;
+    int fd_Server;
 
-    (void) host;
-    struct sockaddr_in address;
+    std::stringstream ss;
+    ss << port;
+    std::string portStr = ss.str();
 
-    // use memset 
-    // memset(&address, 0, sizeof(address));
+    memset(&hints, 0, sizeof(hints));
+    hints.ai_family = AF_INET;             // IPv4
+    hints.ai_socktype = SOCK_STREAM;       // TCP stream sockets
 
-    int fd_Server = socket(AF_INET, SOCK_STREAM, 0);
-    if (fd_Server == -1)
+    // 3. Call getaddrinfo to resolve "localhost" or "127.0.0.1"
+    int status = getaddrinfo(host.c_str(), portStr.c_str(), &hints, &res);
+    if (status != 0) {
+        throw std::invalid_argument(std::string("Error: getaddrinfo failed: ") + gai_strerror(status));
+    }
+    // 4. Create the socket using the exact family/type getaddrinfo found
+    fd_Server = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
+    if (fd_Server == -1) {
+        freeaddrinfo(res); // Prevent memory leaks before throwing!
         throw std::invalid_argument("Error: with socket creation.");
-    
-    address.sin_addr.s_addr = INADDR_ANY; // host 102.10.01
-
-    // 2. Set options
+    }
+    // 5. Set socket options (SO_REUSEADDR)
     int opt = 1;
     if (setsockopt(fd_Server, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) == -1) {
-
         close(fd_Server);
+        freeaddrinfo(res);
         throw std::invalid_argument("Error: with set options Failed.");
     }
-    // in_addr_t ip = inet_addr(host.c_str());
-    // if (ip != INADDR_NONE) {
-    //     address.sin_addr.s_addr = ip;
-    // } 
-    // else {
-    //     // 3. If it wasn't an IP, treat it as a hostname (e.g., "localhost")
-    //     struct hostent* host_entry = gethostbyname(host.c_str());
-        
-    //     if (host_entry == NULL) {
-    //         throw std::invalid_argument("Error: Could not resolve hostname: " + host);
-    //     }
-    //     // Copy the resolved IP from the hostent struct into our address struct
-    //     address.sin_addr.s_addr = *((in_addr_t*)host_entry->h_addr_list[0]);
-    // }
-    address.sin_family = AF_INET;
-    address.sin_port = htons(port);
-    
-    if (bind(fd_Server, (struct sockaddr *)&address, sizeof(address)) == -1) {
+    // 6. Bind the socket using the pre-built address structure from getaddrinfo
+    if (bind(fd_Server, res->ai_addr, res->ai_addrlen) == -1) {
         close(fd_Server);
+        freeaddrinfo(res);
         throw std::invalid_argument("Error: Bind failed. Port in use?");
-        
     }
-
-    if (listen(fd_Server, 10) == -1) { // SOMAXCONN : usually 128 or more
+    // 7. Free the linked list allocated by getaddrinfo to prevent memory leaks
+    freeaddrinfo(res);
+    // 8. Listen (Increased backlog from 10 to SOMAXCONN for better traffic handling)
+    if (listen(fd_Server, SOMAXCONN) == -1) { 
         close(fd_Server);
         throw std::invalid_argument("Error: Listen failed");
     }
-
+      // ADD THIS: Set socket to non-blocking mode for epoll/poll
+// If you don't set listening socket to non-blocking, accept() could block your entire event loop.
+    if (fcntl(fd_Server, F_SETFL, O_NONBLOCK) == -1) {
+        close(fd_Server);
+        throw std::invalid_argument("Error: Failed to set socket to non-blocking");
+    }
     return fd_Server;
 }
+
+// int Socket::setupListeningSocket(int port, const std::string& host) {
+
+//     struct sockaddr_in address;
+
+//     memset(&address, 0, sizeof(address));
+
+//     int fd_Server = socket(AF_INET, SOCK_STREAM, 0);
+//     if (fd_Server == -1)
+//         throw std::invalid_argument("Error: with socket creation.");
+    
+//     // 2. Set options
+//     int opt = 1;
+//     if (setsockopt(fd_Server, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) == -1) {
+
+//         close(fd_Server);
+//         throw std::invalid_argument("Error: with set options Failed.");
+//     }
+
+//     in_addr_t ip = inet_addr(host.c_str());
+//     if (ip != INADDR_NONE) {
+//         address.sin_addr.s_addr = ip;
+//         std::cout << "\n\nBinding to specific IP: " << host << std::endl;
+//     }
+//     else {
+//         address.sin_addr.s_addr = INADDR_ANY;
+//     }
+//     address.sin_family = AF_INET;
+//     address.sin_port = htons(port);
+    
+//     if (bind(fd_Server, (struct sockaddr *)&address, sizeof(address)) == -1) {
+//         close(fd_Server);
+//         throw std::invalid_argument("Error: Bind failed. Port in use?");
+
+//     }
+
+//     if (listen(fd_Server, SOMAXCONN) == -1) { // SOMAXCONN : usually 128 or more
+//         close(fd_Server);
+//         throw std::invalid_argument("Error: Listen failed");
+//     }
+
+//     // ADD THIS: Set socket to non-blocking mode for epoll/poll
+// // If you don't set listening socket to non-blocking, accept() could block your entire event loop.
+//     if (fcntl(fd_Server, F_SETFL, O_NONBLOCK) == -1) {
+//         close(fd_Server);
+//         throw std::invalid_argument("Error: Failed to set socket to non-blocking");
+//     }
+
+//     return fd_Server;
+// }
 
  
 int Socket::acceptNewClient(int listeningFd) {

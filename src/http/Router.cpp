@@ -55,20 +55,10 @@ std::vector<LocationConfig>::const_iterator Router::findLongestMatchLocation(
     }
     return win_location;
 }
-
+// 2
 void Router::resolvePathType(const std::string &full_path, const std::string &effective_index,
                              const LocationConfig &location, const ServerConfig &server, Client &client)
 {
-    if (!location.getCgiPass().empty())
-    {
-        std::cout << "[Router] no CGI pass configured for this location" << std::endl;
-        if (isCgiRequest(full_path, location, client))
-            return;
-        else {
-            resolveCustomErrorPage(server, 403); // 403 Forbidden, Extension not found in CGI map
-            return;
-        }
-    }
 
     if (fileExists(full_path))
     {
@@ -111,7 +101,7 @@ void Router::resolvePathType(const std::string &full_path, const std::string &ef
             else
             {
                 std::cout << "[Router] autoindex disabled -> 403" << std::endl;
-                resolveCustomErrorPage(server, 403);
+                resolveCustomErrorPage(server, 404);
             }
         }
     }
@@ -119,6 +109,16 @@ void Router::resolvePathType(const std::string &full_path, const std::string &ef
     {
         std::cout << "[Router] path is neither file nor directory -> 404" << std::endl;
         resolveCustomErrorPage(server, 404);
+    }
+
+
+    if (!location.getCgiPass().empty())
+    {
+        std::cout << "[Router] CGI pass configured, checking extensions..." << std::endl;
+        if (isCgiRequest(getPhysicalPath(), location, client)) {
+            std::cout << "[Router] CGI match found." << std::endl;
+            return;
+        }
     }
 }
 
@@ -135,7 +135,7 @@ static std::string extract_ext(std::string cgiFile)
     return extention;
 }
 
-// i guess is  here
+// 3
 bool Router::isCgiRequest(const std::string &path, const LocationConfig &location, Client &client)
 {
     std::string ext = extract_ext(path);
@@ -157,7 +157,7 @@ bool Router::isCgiRequest(const std::string &path, const LocationConfig &locatio
     }
     return false;
 }
-
+// 1 
 void Router::resolveRoute(const HttpRequest &request, const ServerConfig &server, Client &client)
 {
 
@@ -172,11 +172,6 @@ void Router::resolveRoute(const HttpRequest &request, const ServerConfig &server
     }
 
     std::string url_path = request.getPath();
-    // mouad alwa lbrowser dima kayzid "/" f l'url ila ma kaynach, hadchi 3lash kanb9aw n3awdou n7aydouha
-    // if (url_path.empty())
-    //     url_path = "/";
-    // else if (url_path[0] != '/')
-    //     url_path = "/" + url_path;
 
     std::vector<LocationConfig>::const_iterator win_location = findLongestMatchLocation(url_path, locations);
     if (win_location == locations.end())
@@ -201,18 +196,13 @@ void Router::resolveRoute(const HttpRequest &request, const ServerConfig &server
         return;
     }
 
-    // if (longest_match == "/cgi")
-    // {
-    //     client.setIsCgi(true);
-    //     std::cout << "[Router] CGI location matched, will check CGI pass later" << std::endl;
-    // }
 
     std::string relative = url_path.substr(longest_match.length());
     std::string full_path;
 
     if (request.getMethod() == "DELETE" || longest_match == "/delete")
     {
-        full_path = win_location->getRoot() + relative;
+        full_path = win_location->getRoot() + request.getPath();
     }
     else if (relative.empty())
     {
@@ -277,10 +267,6 @@ const std::string &Router::getrootPath() const
     return rootPath;
 }
 
-
-
-
-
 void Router::resolveCustomErrorPage(const ServerConfig &server, int code)
 {
     std::string customPage = server.getCustomErrorPage(code);
@@ -288,7 +274,6 @@ void Router::resolveCustomErrorPage(const ServerConfig &server, int code)
 
     setPhysicalPath(customPage);
 }
-
 
 void Router::setPhysicalPath(const std::string &path)
 {

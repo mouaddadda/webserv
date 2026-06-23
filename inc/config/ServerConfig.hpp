@@ -1,12 +1,16 @@
 #pragma once
 
 #include "LocationConfig.hpp"
+#include <vector>
+#include <string>
+#include <map>
 
 
-class ServerConfig {
+class ServerConfig 
+{
 private:
     std::vector<long>  listen;
-    std::vector<std::string> server_name;
+    std::string host;
     std::string root;
     std::string index;
     long client_max_body_size;
@@ -19,8 +23,8 @@ public:
     
     //getters 
     std::vector<long> getListen() const;
-    std::vector<std::string> &getServerNames();
-    const std::vector<std::string> &getServerNames() const;
+    std::string &getHost();
+    const std::string &getHost() const;
     const std::string &getRoot() const;
     const std::string &getIndex() const;
     long getClientMaxBodySize() const ;
@@ -42,7 +46,8 @@ public:
     void addLocation(const LocationConfig &location);
 };
 
-class Server {
+class Server 
+{
 private:
     std::vector<ServerConfig> servers;
 
