@@ -163,6 +163,7 @@ void Router::resolveRoute(const HttpRequest &request, const ServerConfig &server
 
     this->rootPath = win_location->getRoot() + "/";
     std::string longest_match = win_location->getLocationType();
+    this->locationBodySize = win_location->getClientMaxBodySize() > 0 ? win_location->getClientMaxBodySize() : server.getClientMaxBodySize();
 
     // this is best place to check if it's a redirect because if we wait we might have already changed the physicalPath
     if (!win_location->getReturns().empty())
@@ -232,4 +233,8 @@ void Router::resolveCustomErrorPage(const ServerConfig &server, int code)
 void Router::setPhysicalPath(const std::string &path)
 {
     this->physicalPath = path;
+}
+
+long Router::getlocationBodySize() const {
+    return this->locationBodySize;  
 }
