@@ -1,6 +1,6 @@
 #include "HttpRequest.hpp"
 
-HttpRequest::HttpRequest() : state(REQUEST_LINE), routeStatusCode(0), maxBodySize(0)
+HttpRequest::HttpRequest() : state(REQUEST_LINE), routeStatusCode(200), maxBodySize(0)
 {
 }
 

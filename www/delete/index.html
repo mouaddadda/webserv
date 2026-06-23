@@ -118,16 +118,13 @@
       </div>
     </nav>
 
-    <!-- Main Content -->
     <main
       class="container mx-auto px-4 py-16 flex-1 flex flex-col items-center justify-center"
     >
       <div class="w-full max-w-xl">
-        <!-- Delete Card -->
         <div
-          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-lg flex flex-col overflow-hidden"
+          class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] flex flex-col overflow-hidden"
         >
-          <!-- Card Header -->
           <div
             class="flex flex-col space-y-1.5 p-6 pb-4 border-b border-[hsl(var(--border))] bg-[hsl(var(--muted))]/30"
           >
@@ -136,17 +133,8 @@
             >
               Danger Zone
             </h3>
-            <p class="text-sm text-[hsl(var(--muted-foreground))] pt-1">
-              Send an HTTP
-              <code
-                class="font-mono text-xs bg-[hsl(var(--background))] px-1 py-0.5 rounded border border-[hsl(var(--border))] text-red-500"
-                >DELETE</code
-              >
-              request to remove a resource from the server.
-            </p>
           </div>
 
-          <!-- Card Body -->
           <div class="p-6">
             <form
               id="delete-form"
@@ -170,41 +158,24 @@
                     type="text"
                     id="target_path"
                     name="target_path"
-                    placeholder="/uploads/old_image.png"
+                    placeholder="/dir/filename"
                     required
                     class="flex h-11 w-full rounded-md border border-[hsl(var(--input))] bg-transparent px-3 py-2 pl-10 text-sm placeholder:text-[hsl(var(--muted-foreground))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:border-transparent disabled:cursor-not-allowed disabled:opacity-50 transition-all"
                   />
                 </div>
-                <p class="text-[0.8rem] text-[hsl(var(--muted-foreground))]">
-                  Ensure your C++ server configuration allows DELETE methods for
-                  this directory.
-                </p>
               </div>
 
-              <!-- Result Box (Hidden by default) -->
               <div
                 id="result-box"
                 class="hidden rounded-md border p-4 text-sm font-mono flex items-start gap-3"
               >
-                <i
-                  id="result-icon"
-                  data-lucide="info"
-                  class="w-5 h-5 shrink-0 mt-0.5"
-                ></i>
-                <div class="flex flex-col gap-1 w-full">
-                  <span id="result-status" class="font-bold"></span>
-                  <span
-                    id="result-message"
-                    class="text-xs text-[hsl(var(--muted-foreground))] break-all"
-                  ></span>
-                </div>
+                <span id="result-status" class="font-bold"></span>
               </div>
 
-              <!-- Submit Button -->
               <button
                 type="submit"
                 id="submit-btn"
-                class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-red-500 text-white hover:bg-red-600 h-11 px-8 w-full gap-2 shadow-sm"
+                class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-red-500 text-white hover:bg-red-600 h-11 px-8 w-full gap-2"
               >
                 <i data-lucide="trash-2" class="w-4 h-4"></i> Permanently Delete
               </button>
@@ -219,7 +190,7 @@
 
       window.onload = () => {
         const cookies = document.cookie.split(";");
-        let theme = "dark"; // default
+        let theme = "dark";
 
         for (let c of cookies) {
           const [key, val] = c.trim().split("=");
@@ -245,14 +216,15 @@
         const resultBox = document.getElementById("result-box");
         const resultStatus = document.getElementById("result-status");
         const resultMessage = document.getElementById("result-message");
-        const resultIcon = document.getElementById("result-icon");
 
         const originalBtnText = btn.innerHTML;
+
         btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Processing...`;
+
         btn.classList.add("opacity-70", "cursor-not-allowed");
-        lucide.createIcons();
 
         resultBox.classList.add("hidden");
+
         resultBox.className =
           "hidden rounded-md border p-4 text-sm font-mono flex items-start gap-3";
 
@@ -270,9 +242,8 @@
               "text-green-600",
               "dark:text-green-400",
             );
-            resultIcon.setAttribute("data-lucide", "check-circle-2");
+
             resultStatus.textContent = `Success: ${response.status} ${response.statusText}`;
-            resultMessage.textContent = `The resource at ${pathInput} was successfully deleted.`;
           } else {
             resultBox.classList.add(
               "border-orange-500/50",
@@ -280,25 +251,25 @@
               "text-orange-600",
               "dark:text-orange-400",
             );
-            resultIcon.setAttribute("data-lucide", "alert-triangle");
+
             resultStatus.textContent = `Error: ${response.status} ${response.statusText}`;
-            resultMessage.textContent = `The server rejected the delete request for ${pathInput}. Check permissions or existence.`;
           }
         } catch (error) {
           resultBox.classList.remove("hidden");
+
           resultBox.classList.add(
             "border-red-500/50",
             "bg-red-500/10",
             "text-red-600",
             "dark:text-red-400",
           );
-          resultIcon.setAttribute("data-lucide", "x-circle");
+
           resultStatus.textContent = "Network Error / Server Offline";
+
           resultMessage.textContent = error.message;
         } finally {
           btn.innerHTML = `<i data-lucide="trash-2" class="w-4 h-4"></i> Permanently Delete`;
           btn.classList.remove("opacity-70", "cursor-not-allowed");
-          lucide.createIcons();
         }
 
         return false;

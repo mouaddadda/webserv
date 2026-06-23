@@ -8,6 +8,5 @@
 class Socket {
 public:
     static int setupListeningSocket(int port, const std::string& host);
-
     static int acceptNewClient(int listeningFd);
 };

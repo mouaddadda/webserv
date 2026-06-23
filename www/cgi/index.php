@@ -11,11 +11,11 @@ $software = $_SERVER['SERVER_SOFTWARE'] ?? 'WebServe/1.0 (C++98)';
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>WebServe | CGI Hub</title>
-  <!-- Tailwind CSS -->
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
+
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Lucide Icons -->
+
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <script>
@@ -44,7 +44,6 @@ $software = $_SERVER['SERVER_SOFTWARE'] ?? 'WebServe/1.0 (C++98)';
     }
   </script>
   <style>
-    /* Exact same White, Black, & Smooth Blue Variables */
     @layer base {
       :root {
         --background: 0 0% 100%;
@@ -100,7 +99,6 @@ $software = $_SERVER['SERVER_SOFTWARE'] ?? 'WebServe/1.0 (C++98)';
 
 <body class="min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))] transition-colors duration-300 antialiased selection:bg-[hsl(var(--primary))] selection:text-[hsl(var(--primary-foreground))] flex flex-col">
 
-  <!-- Top Navigation -->
   <nav class="sticky top-0 z-50 w-full border-b border-[hsl(var(--border))] bg-[hsl(var(--background))]/95 backdrop-blur supports-[backdrop-filter]:bg-[hsl(var(--background))]/60">
     <div class="container mx-auto px-4 h-14 flex items-center justify-between">
       <div class="flex items-center gap-4">
@@ -116,10 +114,8 @@ $software = $_SERVER['SERVER_SOFTWARE'] ?? 'WebServe/1.0 (C++98)';
     </div>
   </nav>
 
-  <!-- Main Content -->
   <main class="container mx-auto px-4 py-12 flex flex-col items-center">
 
-    <!-- Header Info -->
     <div class="w-full max-w-5xl mb-10 text-center space-y-4">
       <h1 class="text-4xl font-bold tracking-tight">CGI Testing Environment</h1>
       <div class="inline-flex items-center gap-4 bg-[hsl(var(--muted))]/50 border border-[hsl(var(--border))] rounded-full px-4 py-1.5 text-xs font-mono mt-4">
@@ -131,17 +127,14 @@ $software = $_SERVER['SERVER_SOFTWARE'] ?? 'WebServe/1.0 (C++98)';
       </div>
     </div>
 
-    <!-- Testing Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-5xl">
 
-      <!-- Standard Python Test -->
-      <div class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-sm flex flex-col hover:border-[hsl(var(--primary))] transition-colors">
+      <div class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]  flex flex-col hover:border-[hsl(var(--primary))] transition-colors">
         <div class="flex flex-col space-y-1.5 p-6 pb-4">
           <h3 class="font-semibold text-lg flex items-center gap-2">
             <i data-lucide="file-code-2" class="w-5 h-5 text-blue-500"></i>
             Python Script
           </h3>
-          <p class="text-sm text-[hsl(var(--muted-foreground))]">Execute a standard Python (.py) script. Tests if your server routes the correct binary (e.g., <code class="bg-[hsl(var(--background))] px-1 rounded border border-[hsl(var(--border))]">/usr/bin/python3</code>).</p>
         </div>
         <div class="p-6 pt-0 flex-1 flex flex-col justify-end">
           <a href="/cgi/test.py" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90 h-10 px-4 w-full gap-2">
@@ -150,14 +143,12 @@ $software = $_SERVER['SERVER_SOFTWARE'] ?? 'WebServe/1.0 (C++98)';
         </div>
       </div>
 
-      <!-- Standard Bash Test -->
-      <div class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-sm flex flex-col hover:border-[hsl(var(--primary))] transition-colors">
+      <div class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]  flex flex-col hover:border-[hsl(var(--primary))] transition-colors">
         <div class="flex flex-col space-y-1.5 p-6 pb-4">
           <h3 class="font-semibold text-lg flex items-center gap-2">
             <i data-lucide="terminal" class="w-5 h-5 text-gray-500 dark:text-gray-400"></i>
             Bash Script
           </h3>
-          <p class="text-sm text-[hsl(var(--muted-foreground))]">Execute a standard Bash (.sh) script. Validates environment variable passing and standard output reading.</p>
         </div>
         <div class="p-6 pt-0 flex-1 flex flex-col justify-end">
           <a href="/cgi/test.sh" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90 h-10 px-4 w-full gap-2">
@@ -166,14 +157,12 @@ $software = $_SERVER['SERVER_SOFTWARE'] ?? 'WebServe/1.0 (C++98)';
         </div>
       </div>
 
-      <!-- PHP Timeout Test -->
-      <div class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-sm flex flex-col hover:border-[hsl(var(--primary))] transition-colors">
+      <div class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]  flex flex-col hover:border-[hsl(var(--primary))] transition-colors">
         <div class="flex flex-col space-y-1.5 p-6 pb-4">
           <h3 class="font-semibold text-lg flex items-center gap-2">
             <i data-lucide="clock" class="w-5 h-5 text-purple-500"></i>
             PHP Timeout
           </h3>
-          <p class="text-sm text-[hsl(var(--muted-foreground))]">Execute a delayed PHP (.php) script. Validates process termination and <code class="bg-[hsl(var(--background))] px-1 rounded border border-[hsl(var(--border))]">504 Gateway Timeout</code> handling.</p>
         </div>
         <div class="p-6 pt-0 flex-1 flex flex-col justify-end">
           <a href="/cgi/timeout.php" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90 h-10 px-4 w-full gap-2">
@@ -182,14 +171,12 @@ $software = $_SERVER['SERVER_SOFTWARE'] ?? 'WebServe/1.0 (C++98)';
         </div>
       </div>
 
-      <!-- Python Timeout Test -->
-      <div class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-sm flex flex-col hover:border-[hsl(var(--primary))] transition-colors">
+      <div class="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))]  flex flex-col hover:border-[hsl(var(--primary))] transition-colors">
         <div class="flex flex-col space-y-1.5 p-6 pb-4">
           <h3 class="font-semibold text-lg flex items-center gap-2">
             <i data-lucide="timer-reset" class="w-5 h-5 text-teal-500"></i>
             Python Timeout
           </h3>
-          <p class="text-sm text-[hsl(var(--muted-foreground))]">Execute an infinite Python (.py) loop. Validates multiplexer stability and ensures the socket connection safely drops.</p>
         </div>
         <div class="p-6 pt-0 flex-1 flex flex-col justify-end">
           <a href="/cgi/timeout.py" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90 h-10 px-4 w-full gap-2">
@@ -202,15 +189,11 @@ $software = $_SERVER['SERVER_SOFTWARE'] ?? 'WebServe/1.0 (C++98)';
   </main>
 
   <script>
-    // Initialize Lucide Icons
     lucide.createIcons();
 
-    // ----------------------------------------------------
-    // THEME COOKIE READER
-    // ----------------------------------------------------
     window.onload = () => {
       const cookies = document.cookie.split(';');
-      let theme = 'dark'; // default
+      let theme = 'dark';
 
       for (let c of cookies) {
         const [key, val] = c.trim().split('=');

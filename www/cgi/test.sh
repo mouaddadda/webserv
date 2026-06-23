@@ -14,11 +14,8 @@ cat << EOF
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bash CGI | WebServe</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <script>
@@ -86,7 +83,6 @@ cat << EOF
 </head>
 <body class="min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))] transition-colors duration-300 antialiased selection:bg-[hsl(var(--primary))] selection:text-[hsl(var(--primary-foreground))] flex flex-col">
 
-    <!-- Top Navigation -->
     <nav class="sticky top-0 z-50 w-full border-b border-[hsl(var(--border))] bg-[hsl(var(--background))]/95 backdrop-blur supports-[backdrop-filter]:bg-[hsl(var(--background))]/60">
         <div class="container mx-auto px-4 h-14 flex items-center justify-between">
             <div class="flex items-center gap-4">
@@ -102,16 +98,13 @@ cat << EOF
         </div>
     </nav>
 
-    <!-- Main Content -->
     <main class="container mx-auto px-4 py-16 flex-1 flex flex-col items-center justify-center">
         
         <div class="w-full max-w-2xl">
-            <!-- Dynamic Bash Output Card -->
-            <div class="rounded-xl border-2 border-emerald-500/50 bg-[hsl(var(--card))] shadow-xl overflow-hidden">
+            <div class="rounded-xl border-2 border-emerald-500/50 bg-[hsl(var(--card))]  overflow-hidden">
                 
-                <!-- Card Header -->
                 <div class="bg-emerald-500/10 p-8 text-center border-b border-emerald-500/20">
-                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-500/20 text-emerald-500 mb-4 shadow-sm ring-4 ring-emerald-500/10">
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-500/20 text-emerald-500 mb-4  ring-4 ring-emerald-500/10">
                         <i data-lucide="terminal-square" class="w-10 h-10"></i>
                     </div>
                     <h2 class="text-3xl font-bold tracking-tight text-[hsl(var(--foreground))] mb-2">
@@ -119,7 +112,6 @@ cat << EOF
                     </h2>
                 </div>
 
-                <!-- Environment Variables / Stats -->
                 <div class="p-8 space-y-6">
                     <h3 class="font-semibold text-lg border-b border-[hsl(var(--border))] pb-2 mb-4">CGI Environment Report</h3>
                     
@@ -149,15 +141,12 @@ cat << EOF
     </main>
 
     <script>
-        // Initialize Lucide Icons
+        
         lucide.createIcons();
 
-        // ----------------------------------------------------
-        // THEME COOKIE READER
-        // ----------------------------------------------------
         window.onload = () => {
             const cookies = document.cookie.split(';');
-            let theme = 'dark'; // default
+            let theme = 'dark'; 
             
             for (let c of cookies) {
                 const [key, val] = c.trim().split('=');

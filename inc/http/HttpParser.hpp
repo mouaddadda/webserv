@@ -35,7 +35,7 @@ private:
 
   void parseMultipartBody(HttpRequest &request);
 
-  void parseBoundary(HttpRequest &request); // this  for  extracting the file name  from the body  on case  of  sending form data
+  void parseBoundary(HttpRequest &request);
 
   void parseMultipartFileData(HttpRequest &request);
 

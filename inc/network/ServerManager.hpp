@@ -11,8 +11,6 @@
 #include "StringUtils.hpp"
 #include "Defaults.hpp"
 
-
-
 class ServerManager
 {
 
@@ -22,8 +20,8 @@ private:
   std::map<int, Client> clients;
 
   std::map<int, int> cgiToClient;
-  
-  SessionManager sessionManager; 
+
+  SessionManager sessionManager;
 
   void sendResponse(int fd);
   void resetClient(Client &client);
@@ -37,9 +35,8 @@ public:
   void closeClientConnection(int clientFd);
   bool isListeningSocket(int fd) const;
   void handleClientData(int fd);
-  bool receiveNetworkData(int fd, Client &client);
-  void handleBody(Client &client);
   void prepareResponse(Client &client);
+  void checkTimeouts();
 
   // track and manage CGI fds
   bool isCgi_fd(int fd) const;
