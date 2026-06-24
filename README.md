@@ -1,45 +1,182 @@
+_This project has been created as part of the 42 curriculum by mdadda, eamchart._
 
-## 📁 Project Structure
+# Webserv
 
-This architecture is highly modular and split into clear responsibilities, all adhering to the Orthodox Canonical Form constraint.
+## Description
 
-```text
+Webserv is a custom HTTP/1.1 web server developed in C++98.
 
-├── Makefile             # Compiles the project (NAME, all, clean, fclean, re)
-├── README.md            # The master guide to this project!
-├── conf/
-│   └── default.conf     # The configuration file defining server rules, ports, routes
-├── www/                 # The physical root directory for the web server content
-│   ├── index.html       # Default static web page
-│   ├── error_pages/     # Directory for custom error pages (e.g. 404, 403, 500)
-│   ├── uploads/         # Storage location for client file uploads via POST
-│   └── cgi-bin/         # Directory where CGI scripts (.php or .py) live
-├── inc/                 # The interface directory linking everything (All .hpp files)
-│   ├── config/          # Header objects capturing the conf file logic
-│   ├── http/            # Header objects modeling Requests and Responses
-│   ├── network/         # Header objects defining the Engine (Sockets, ServerManager)
-│   ├── cgi/             # Header objects defining dynamic script execution
-│   └── utils/           # Stand-alone Toolbox (Strings, Errors, Logs)
-└── src/                 # The brain directory where things happen (All .cpp files)
-    ├── main.cpp         # Entry point: Wakes up the server, links config to network
-    ├── config/          # ConfigParser logic to interpret default.conf
-    ├── http/            # Core logic that speaks the "HTTP Language"
-    ├── network/         # System calls: poll(), socket(), accept() - non-blocking I/O
-    ├── cgi/             # System calls: fork(), execve() to run dynamic programs
-    └── utils/           # Helpful utility functions shared across tracks
-```
+The goal of the project is to understand how web servers work internally by implementing the core components of HTTP communication without relying on external web server libraries. Instead of using existing solutions such as Nginx, we built our own event-driven server capable of handling multiple clients simultaneously using non-blocking sockets and `epoll`.
+
+The server reads a configuration file describing one or more servers and provides support for:
+
+- Static file serving
+- HTTP GET, POST and DELETE methods
+- File uploads using `multipart/form-data`
+- CGI execution
+- Directory listing (autoindex)
+- Custom error pages
+- HTTP redirects
+- Session management using cookies
+- Persistent connections (Keep-Alive)
+
+The project follows an event-driven architecture where all network operations are performed through a single `epoll` loop, allowing the server to efficiently handle many connections concurrently.
 
 ---
 
-## 🧠 Architecture (How It Works)
+# Features
 
-Here is the life cycle of our web server simplified:
+### Networking
 
-1. **`main.cpp` and `config/` (The Blueprint):** The program starts and reads `conf/default.conf`. The config parser translates that text file into C++ objects so the server knows which ports to open and what rules apply.
-2. **`network/` (The Doorman):** It sets up the ports and listens for visitors (clients) using a single non-blocking loop (like `poll()`). Think of it as a juggler that never drops a ball—it manages hundreds of users simultaneously without getting stuck waiting on any single one of them.
-3. **`http/` (The Translator):** When a visitor connects, they send a raw text message. This module parses what they want (e.g., "_Give me `index.html`_") and builds the correct standard HTTP response package to send back.
-4. **`cgi/` (The Magician):** If the visitor asks for dynamic content (e.g., a python script to process a form), this module kicks in. It creates a sandbox (`fork()` and `execve()`), runs the script, captures its output, and hands it back to the `http` module to send to the client.
-5. **`utils/` (The Toolbox):** Shared, pure C++98 helpers working in the background to log clean messages to your terminal (`logger`) and manage annoying string manipulations.
-6. **`www/` (The Storefront):** This is the physical directory where all your static files live. When a client requests `index.html`, the server looks here to find it and sends it back.
+- TCP sockets
+- `epoll` based event loop
+- Multiple listening ports
+
+### HTTP
+
+- HTTP/1.1 request parsing
+- Header parsing
+- Cookie parsing
+- Query string support
+- Content-Length handling
+- Chunked transfer decoding
+- Keep-Alive connections
+
+### Routing
+
+- Longest-prefix location matching
+- Method restrictions
+- Root directives
+- Index files
+- Redirects
+
+### File Handling
+
+- Static file serving
+- MIME type detection
+- Autoindex generation
+- File deletion through DELETE requests
+- Multipart file uploads
+
+### CGI
+
+- CGI script execution
+- Request forwarding to CGI processes
+- CGI output parsing
+
+### Sessions
+
+- Cookie-based session tracking
+- Theme persistence example
+- Session creation and validation
+
+---
+
+# Architecture
+
+The server is organized around several core components:
+
+| Component          | Responsibility                            |
+| ------------------ | ----------------------------------------- |
+| ServerManager      | Main event loop and connection management |
+| Socket             | Socket creation, binding and listening    |
+| Client             | Represents a connected client             |
+| HttpParser         | HTTP request parsing                      |
+| HttpRequest        | Stores parsed request data                |
+| HttpResponse       | Stores response headers and body          |
+| Router             | Route resolution and location matching    |
+| ResponseBuilder    | Generates HTTP responses                  |
+| FileUploader       | Handle file uploads                       |
+| AutoIndexGenerator | Generates directory listings              |
+| SessionManager     | Cookie-based session storage              |
+
+### Request Lifecycle
+
+1. A client connects to a listening socket.
+2. `epoll` notifies the server of incoming data.
+3. The request is parsed incrementally by `HttpParser`.
+4. The `Router` resolves the requested resource.
+5. The request is processed according to the route configuration.
+6. `ResponseBuilder` creates the HTTP response.
+7. The response is sent back to the client.
+8. The connection is either kept alive or closed.
+
+---
+
+# Instructions
+
+## Compilation
+
+```bash
+make
+```
+
+## Running the Server
+
+```bash
+./webserv config/default.conf
+```
+
+Replace `config/default.conf` with the configuration file you want to use.
+
+# Configuration
+
+A configuration file defines:
+
+- Server blocks
+- Listening ports
+- Host addresses
+- Routes
+- Allowed HTTP methods
+- Root directories
+- Index files
+- Error pages
+- Client body size limits
+- CGI handlers
+- Redirects
+- Autoindex behavior
+
+Example:
+
+```conf
+server {
+    listen 8080;
+    host 127.0.0.1;
+
+    location / {
+        root www/;
+        index index.html;
+        allow_methods GET POST DELETE;
+    }
+}
+```
+
+# Resources
+
+### Web Servers
+
+- MDN What is a Web Server
+  https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_web_server
+
+### HTTP Messages
+
+- MDN HTTP Messages
+  https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages
+
+### HTTP Request Structure
+
+- HTTP.dev HTTP Request Anatomy
+  https://http.dev/request
+
+## AI Usage
+
+AI was used for:
+
+- Reviewing architecture ideas
+- Understanding HTTP request/response lifecycles.
+- Clarifying CGI behavior
+- Debugging issues
+
+AI was not used to generate the project architecture or implement the final solution directly. All design decisions, implementation, testing, and integration were completed by us.
 
 ---
