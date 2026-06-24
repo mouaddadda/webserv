@@ -2,7 +2,6 @@
 
 #include <ctime>
 #include <sys/socket.h>
-
 #include "HttpParser.hpp"
 #include "HttpResponse.hpp"
 #include "Defaults.hpp"
@@ -25,8 +24,8 @@ private:
   std::string cgiPath;
   int cgiReadFd;
   int cgiWriteFd;
-  pid_t cgiPid;
-  std::string cgi_output; // or std::vector<char>
+  pid_t cgiPid; // child process id.
+  std::string cgi_output;
 
 public:
   Client();

@@ -5,7 +5,7 @@ Router::Router() {}
 Router::~Router()
 {
 }
-
+// Checks whether the HTTP method is allowed by the location config.
 bool Router::isMethodAllowed(const std::string &method, const LocationConfig &loc)
 {
     std::vector<std::string> methods = loc.getAllowMethods();
@@ -18,7 +18,7 @@ bool Router::isMethodAllowed(const std::string &method, const LocationConfig &lo
     }
     return false;
 }
-
+// Finds the longest matching location prefix for the requested URL path.
 std::vector<LocationConfig>::const_iterator Router::findLongestMatchLocation(
     const std::string &url_path,
     const std::vector<LocationConfig> &locations)
@@ -52,7 +52,7 @@ std::vector<LocationConfig>::const_iterator Router::findLongestMatchLocation(
     }
     return win_location;
 }
-
+// Resolves a path as a file, directory, autoindex, or error page.
 void Router::resolvePathType(const std::string &full_path, const std::string &effective_index,
                              const LocationConfig &location, const ServerConfig &server, Client &client)
 {
@@ -113,7 +113,7 @@ void Router::resolvePathType(const std::string &full_path, const std::string &ef
         }
     }
 }
-
+// Extracts the file extension from a CGI path.
 static std::string extract_ext(std::string cgiFile)
 {
     std::string extention;
@@ -125,7 +125,7 @@ static std::string extract_ext(std::string cgiFile)
     }
     return extention;
 }
-
+// Checks whether the requested file matches a configured CGI extension.
 bool Router::isCgiRequest(const std::string &path, const LocationConfig &location, Client &client)
 {
     std::string ext = extract_ext(path);
@@ -146,7 +146,8 @@ bool Router::isCgiRequest(const std::string &path, const LocationConfig &locatio
     }
     return false;
 }
-// 1 
+
+// Resolves the request into a final route using server and location configuration.
 void Router::resolveRoute(const HttpRequest &request, const ServerConfig &server, Client &client)
 {
     std::vector<LocationConfig> locations = server.getLocations();
@@ -221,7 +222,7 @@ const std::string &Router::getrootPath() const
 {
     return rootPath;
 }
-
+// Sets a custom error page path and status code.
 void Router::resolveCustomErrorPage(const ServerConfig &server, int code)
 {
     std::string customPage = server.getCustomErrorPage(code);

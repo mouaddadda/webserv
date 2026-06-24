@@ -190,7 +190,7 @@ void ServerManager::sendResponse(int fd)
   }
 }
 
-// cgi  handlers
+// Parses the buffered CGI output, splits headers from body, and stores them in the client response.
 void parseCgiResponse(Client &client)
 {
   std::string rawOutput = client.getCgiBuffer();
@@ -229,30 +229,29 @@ void parseCgiResponse(Client &client)
   }
 }
 
+// Reads CGI output from the pipe, appends it to the client's buffer,
+// finalizes the CGI process when the pipe closes, and prepares the client response.
 void ServerManager::handleCgiOutput(int cgiFd)
 {
-  int clientFd = cgiToClient[cgiFd];
-  Client &client = clients[clientFd];
+  int clientFd = cgiToClient[cgiFd]; // Find the client socket associated with this CGI pipe.
+  Client &client = clients[clientFd]; // Get the client object so the CGI output can be stored in it.
 
   char buffer[PIPE_BUFFER_SIZE];
-  ssize_t bytesRead = read(cgiFd, buffer, sizeof(buffer));
+  ssize_t bytesRead = read(cgiFd, buffer, sizeof(buffer)); // Read available CGI output from the pipe.
 
   if (bytesRead > 0)
   {
-    client.getCgiBuffer().append(buffer, bytesRead);
+    client.getCgiBuffer().append(buffer, bytesRead); // Append the new CGI bytes to the accumulated output.
   }
   else if (bytesRead == 0)
   {
-
-    epoll_ctl(epollFd, EPOLL_CTL_DEL, cgiFd, NULL);
-
-    close(cgiFd);
-
-    cgiToClient.erase(cgiFd);
+    epoll_ctl(epollFd, EPOLL_CTL_DEL, cgiFd, NULL); // Remove the CGI pipe from epoll because the child finished writing.
+    close(cgiFd); // Close the read end of the CGI pipe; no more data will arrive.
+    cgiToClient.erase(cgiFd); // Remove the CGI-to-client mapping because the pipe is done.
 
     int status = 0;
-    waitpid(client.getCgiPid(), &status, 0);
-    client.setCgiReadFd(-1);
+    waitpid(client.getCgiPid(), &status, 0); // Reap the CGI child to avoid a zombie process.
+    client.setCgiReadFd(-1); // Mark the CGI read FD as invalid in the client state.
 
     if ((WIFEXITED(status) && WEXITSTATUS(status) != 0) || WIFSIGNALED(status))
     {
@@ -260,18 +259,20 @@ void ServerManager::handleCgiOutput(int cgiFd)
     }
     else
     {
-      parseCgiResponse(client);
-      client.getResponse().setStatusCode(200);
-      client.getResponse().buildResponseBuffer();
+      parseCgiResponse(client); // Split CGI headers/body and copy them into the HTTP response.
+      client.getResponse().setStatusCode(200); // Set the final HTTP status to success.
+      client.getResponse().buildResponseBuffer(); // Serialize the response into the send buffer.
     }
 
-    struct epoll_event event;
-    event.events = EPOLLOUT;
-    event.data.fd = clientFd;
-    epoll_ctl(epollFd, EPOLL_CTL_MOD, clientFd, &event);
+    struct epoll_event event; // Prepare an epoll event for sending the response to the client.
+    event.events = EPOLLOUT; // Switch the client socket to writable mode.
+    event.data.fd = clientFd; // Monitor the client socket itself, not the CGI pipe.
+    epoll_ctl(epollFd, EPOLL_CTL_MOD, clientFd, &event); // Update epoll so the response can be sent.
   }
 }
 
+// Checks all connected clients for request, body, keep-alive, and CGI timeouts,
+// then closes or converts timed-out requests into error responses.
 void ServerManager::checkTimeouts()
 {
   time_t currentTime = time(NULL);
@@ -280,7 +281,6 @@ void ServerManager::checkTimeouts()
 
   while (it != clients.end())
   {
-
     Client &client = it->second;
     HttpRequest &request = client.getRequest();
 
@@ -365,6 +365,7 @@ void ServerManager::run()
 
     for (int i = 0; i < readyCount; i++)
     {
+      // contains: a listening socket FD, a client socket FD, or a CGI pipe FD
       int activeFd = events[i].data.fd;
 
       if (isListeningSocket(activeFd))

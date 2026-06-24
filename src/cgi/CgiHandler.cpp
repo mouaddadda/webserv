@@ -1,15 +1,18 @@
 #include "CgiHandler.hpp"
 #include "StringUtils.hpp"
+#include <fcntl.h>
 
 CgiHandler::CgiHandler() : _child_pid(-1), _envp(NULL), _argv(NULL)
 {
 }
 
+// Releases allocated argument and environment arrays.
 CgiHandler::~CgiHandler()
 {
     _freeArrays();
 }
 
+// Validates the CGI script path, initializes state, and starts execution.
 void CgiHandler::handleCgiRequest(const HttpRequest &request, Client &client, const std::string &physical_path)
 {
     if (!fileExists(physical_path))
@@ -19,16 +22,19 @@ void CgiHandler::handleCgiRequest(const HttpRequest &request, Client &client, co
     execute();
 }
 
+// Stores request-specific CGI data and prepares argv/envp.
 void CgiHandler::init(const HttpRequest &request, const std::string &physical_path, const std::string &exec_path)
 {
     this->physical_path = physical_path;
     this->_executable_path = exec_path;
     this->_request_method = request.getMethod();
+    this->pathFileName = request.getSavedFilePath();
 
     _buildEnv(request);
     _buildArgv();
 }
 
+// Builds the argv array used by execve.
 void CgiHandler::_buildArgv()
 {
     _argv = new char *[3];
@@ -41,6 +47,7 @@ void CgiHandler::_buildArgv()
     _argv[2] = NULL;
 }
 
+// Builds the CGI environment variables from the request headers and metadata.
 void CgiHandler::_buildEnv(const HttpRequest &request)
 {
     std::vector<std::string> env_vars;
@@ -67,7 +74,12 @@ void CgiHandler::_buildEnv(const HttpRequest &request)
     env_vars.push_back("REDIRECT_STATUS=200");
     env_vars.push_back("SCRIPT_FILENAME=" + physical_path);
 
-
+    it = headers.find("Content-Length");
+    if (it != headers.end())
+        env_vars.push_back("CONTENT_LENGTH=" + it->second);
+    it = headers.find("Content-Type");
+    if (it != headers.end())
+        env_vars.push_back("CONTENT_TYPE=" + it->second);
 
     _envp = new char *[env_vars.size() + 1];
     for (size_t i = 0; i < env_vars.size(); i++)
@@ -78,9 +90,18 @@ void CgiHandler::_buildEnv(const HttpRequest &request)
     _envp[env_vars.size()] = NULL;
 }
 
+// Sets up stdin/stdout for the child process and executes the CGI program.
 void CgiHandler::childProcess()
-{
-    dup2(_pipe_in[0], STDIN_FILENO);
+{   // use a saved POST body file as CGI stdin.
+    if (_request_method == "POST" && !pathFileName.empty())
+    {
+        int fileFd = open(pathFileName.c_str(), O_RDONLY);
+        dup2(fileFd, STDIN_FILENO);
+        close(fileFd);
+    }
+    else { // use the pipe as CGI stdin, typically for data coming from the parent process.
+        dup2(_pipe_in[0], STDIN_FILENO);
+    }
     dup2(_pipe_out[1], STDOUT_FILENO);
 
     close(_pipe_in[0]);
@@ -92,6 +113,7 @@ void CgiHandler::childProcess()
     throw CGIException(CGI_EXEC_FAILURE, "Execve creation failed");
 }
 
+// Closes unused pipe ends in the parent process.
 void CgiHandler::parentProcess()
 {
     close(_pipe_in[0]);
@@ -99,6 +121,7 @@ void CgiHandler::parentProcess()
     close(_pipe_in[1]);
 }
 
+// Creates pipes, forks, and dispatches parent/child execution paths.
 void CgiHandler::execute()
 {
     if (pipe(_pipe_in) == -1 || pipe(_pipe_out) == -1)
@@ -117,19 +140,25 @@ void CgiHandler::execute()
     }
 }
 
+// Returns the read end of the CGI stdout pipe.
 int CgiHandler::getReadFd() const
 {
     return _pipe_out[0];
 }
+
+// Returns the write end of the CGI stdin pipe.
 int CgiHandler::getWriteFd() const
 {
     return _pipe_in[1];
 }
+
+// Returns the child process id.
 pid_t CgiHandler::getPid() const
 {
     return _child_pid;
 }
 
+// Frees allocated argv and envp arrays.
 void CgiHandler::_freeArrays()
 {
     if (_argv)
