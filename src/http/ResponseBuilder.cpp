@@ -57,6 +57,8 @@ void ResponseBuilder::generateResponse(Client &client, const ServerConfig &serve
       std::cout << "CGI Error: " << e.what() << std::endl;
       if (e.getCode() == CGI_INVALID_OUTPUT)
         return buildErrorResponse(404, res, serverCfg);
+      else if (e.getCode() == CGI_EXEC_FAILURE)
+        throw;
       else
         return buildErrorResponse(500, res, serverCfg);
     }
