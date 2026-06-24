@@ -1,7 +1,7 @@
 #ifndef ROUTER_HPP
 #define ROUTER_HPP
 
-#include <sys/stat.h> // Required for stat() to check file existence
+#include <sys/stat.h>
 #include <sstream>
 #include <cctype>
 #include <cstdlib>
@@ -21,12 +21,11 @@ class Router
 private:
     std::string physicalPath;
     int statusCode;
-    // std::string error_path;
+
     std::string redirectUrl; // Added to handle 301/302 redirects
     std::string rootPath; // To store the root path for resolving relative paths
     long locationBodySize;
 
-    // Internal helper functions
     bool isMethodAllowed(const std::string &method, const LocationConfig &loc);
 
     std::vector<LocationConfig>::const_iterator findLongestMatchLocation(
@@ -42,7 +41,6 @@ public:
     Router();
     ~Router();
 
-    // The main engine for Track A
     void resolveRoute(const HttpRequest &request, const ServerConfig &server, Client &client);
     bool isCgiRequest(const std::string& path, const LocationConfig& location, Client &client);
 

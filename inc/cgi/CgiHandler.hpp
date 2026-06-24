@@ -33,6 +33,7 @@ private:
     std::string physical_path;    // e.g., "www/cgi/script.py"
     std::string _executable_path; // e.g., "/usr/bin/python3"
     std::string _request_method;  // e.g., "GET" or "POST"
+    std::string pathFileName; // e.g., "script.py"
 
     char **_envp;
     char **_argv;

@@ -228,7 +228,6 @@ void Server::parse_config(std::string configContent)
         int result = isValidServerHeader(line);
         if (result == 2)
             continue;
-
         if (result == 1)
         {
             if (!parse_server_directive(file, *this))

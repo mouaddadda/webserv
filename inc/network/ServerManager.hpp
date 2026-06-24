@@ -18,7 +18,7 @@ private:
   int epollFd;
   std::map<int, ServerConfig> listeningSockets;
   std::map<int, Client> clients;
-
+  // to link the CGI's read FD to the original client's FD.
   std::map<int, int> cgiToClient;
 
   SessionManager sessionManager;
