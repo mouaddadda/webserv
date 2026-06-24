@@ -29,7 +29,7 @@ The project follows an event-driven architecture where all network operations ar
 ### Networking
 
 - TCP sockets
-- `epoll`-based event loop
+- `epoll` based event loop
 - Multiple listening ports
 
 ### HTTP
