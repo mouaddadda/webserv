@@ -41,7 +41,6 @@ std::string ErrorPageGenerator::generateDefaultPage(int statusCode, std::string 
        << "    <div class=\"container\">\n"
        << "        <h1 class=\"code\">" << statusCode << "</h1>\n"
        << "        <h2 class=\"title\">" << statusMessage << "</h2>\n"
-       << "        <a href=\"/\" class=\"btn\">Return to Dashboard</a>\n"
        << "    </div>\n"
        << "</body>\n"
        << "</html>";
